@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Teórico - Ley 431 Nicaragua</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+        .question-image-container {
+            text-align: center;
+            margin-bottom: 18px;
+            display: none;
+        }
+        .question-image {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+            object-fit: cover;
+        }
+        .question-box {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 25px 0;
+        }
+        .option-item {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            border-color: var(--primary-light);
+            background: #eff6ff;
+        }
+        .option-item.selected {
+            border-color: var(--primary);
+            background: #dbeafe;
+        }
+        .option-item.correct {
+            border-color: var(--success);
+            background: #ecfdf5;
+            color: #065f46;
+        }
+        .option-item.incorrect {
+            border-color: var(--error);
+            background: #fef2f2;
+            color: #991b1b;
+        }
+        /* Estilos para preguntas con opciones en imagen */
+        .options-list.image-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .options-list.image-options .option-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-bottom: 0;
+            padding: 12px;
+        }
+        .option-img {
+            max-width: 100%;
+            max-height: 100px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background-color: #1e40af;
+        }
+        .btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .result-container {
+            text-align: center;
+            display: none;
+        }
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-container">
+        <h1>Examen Teórico - Ley 431</h1>
+        <div class="subtitle">Dirección de Seguridad de Tránsito - Policía Nacional de Nicaragua</div>
+        
+        <div class="quiz-header">
+            <span id="question-number">Pregunta 1 de 42</span>
+            <span id="timer">⏱️ 00:00</span>
+        </div>
+
+        <div class="question-image-container" id="image-container">
+            <img id="question-image" class="question-image" src="" alt="Imagen de referencia">
+        </div>
+
+        <div class="question-box" id="question-text">Cargando pregunta...</div>
+
+        <ul class="options-list" id="options-container">
+            <!-- Opciones se cargan dinámicamente vía JS -->
+        </ul>
+
+        <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Siguiente Pregunta</button>
+    </div>
+
+    <div class="result-container" id="result-container">
+        <h1>¡Prueba Finalizada!</h1>
+        <p>Has completado el simulacro de la Ley 431.</p>
+        <div class="score" id="final-score">0/42</div>
+        <p id="result-message"></p>
+        <button class="btn" onclick="restartQuiz()">Reiniciar Práctica</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "1. ¿Qué indica esta posición del agente?",
+            image: "Imagen/1.jpg",
+            options: [
+                "a. Alto, detenga la marcha",
+                "b. Continúe, siga la marcha",
+                "c. Pare al borde"
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/2.jpg",
+            question: "2. ¿Qué indica esta posición del agente?",
+            options: [
+                "a. Alto, detenga la marcha.",
+                "b. Continúe, siga a marcha.",
+                "c. Pare al borde."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/3.jpg",
+            question: "3. ¿Qué indica esta posición del agente?",
+            options: [
+                "a. Alto, detenga la marcha.",
+                "b. Continúe, siga a marcha.",
+                "c. Pare al borde."
+            ],
+            correct: 2
+        },
+        {
+            image: "Imagen/38.jpg",
+            question: "4. ¿En qué lugares tengo permitido circular a esta velocidad?",
+            options: [
+                "a. Calles y avenidas.",
+                "b. Caminos y carreteras.",
+                "c. Zonas escolares y pistas."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/5.jpg",
+            question: "5. ¿En cuáles de estos lugares se establece esta prohibición?",
+            options: [
+                "a. Cuestas, puentes y curvas.",
+                "b. Bulevares, pistas, avenidas.",
+                "c. Carreteras de cuatro carriles."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/6.jpg",
+            question: "6. ¿En cuáles de estos lugares se establece la prohibición de estacionar?",
+            options: [
+                "a. En estacionamientos de discapacitados.",
+                "b. Entradas de clínicas, frente a garajes e hidrates.",
+                "c. En rotondas, sobre aceras y paradas de buses.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            image: "Imagen/7.jpg",
+            question: "7. ¿Qué tipo de señal es la se muestra?",
+            options: [
+                "a. Reglamentaria vertical.",
+                "b. Preventiva vertical.",
+                "c. Informativa horizontal."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/8.jpg",
+            question: "8. ¿Cuál es el significado correcto de esta señal?",
+            options: [
+                "a. Zona escolar.",
+                "b. Peatones en la vía.",
+                "c. Zona comercial."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/9.jpg",
+            question: "9. ¿Qué debe hacer el conductor ante la presencia de esta señal?",
+            options: [
+                "a. Reducir la velocidad y pitar.",
+                "b. Reducir la velocidad y observar la presencia de semovientes.",
+                "c. Nada si no hay semovientes."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/10.jpg",
+            question: "10. ¿Qué indica esta señal ensamblada junto al alto?",
+            options: [
+                "a. Que la vía adyacente es de un solo sentido.",
+                "b. Que la vía adyacente es de doble sentido.",
+                "c. Que no puedo doblar en ningún sentido."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/11.jpg",
+            question: "11. ¿Según la imagen, este conductor que indica?",
+            options: [
+                "a. Se dispone a salir de la vía.",
+                "b. Va a gira ala derecha.",
+                "c. Va a girar a la izquierda."
+            ],
+            correct: 2
+        },
+        {
+            image: "Imagen/12.jpg",
+            question: "12. ¿Según la imagen, este conductor que indica?",
+            options: [
+                "a. Se dispone a adelantar.",
+                "b. Va a girar hacia la derecha.",
+                "c. Va a girar hacia la izquierda."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/13.jpg",
+            question: "13. Esta señal que se muestra, indica:",
+            options: [
+                "a) Se permite el giro a la izquierda.",
+                "b) Me aproximo a una curva a la derecha.",
+                "c) Todo giro derecho, está prohibido.",
+                "d) Ninguna de las anteriores.",
+                "e) Todas las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            image: "Imagen/14.jpg",
+            question: "14. Esta señal preventiva que se muestra, indica:",
+            options: [
+                "a) Me aproximo a un tope.",
+                "b) Me aproximo a una curva a la derecha.",
+                "c) Todo giro derecho, está prohibido."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/15.jpg",
+            question: "15. ¿Cómo se define esta señal que se muestra?",
+            options: [
+                "a) Dispositivo luminosos que regula la circulación vial.",
+                "b) Me aproximo a un semáforo peatonal.",
+                "c) Cualquier giro, está prohibido."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/16.jpg",
+            question: "16. ¿Qué indica esta señal reglamentaria?",
+            options: [
+                "a) Cualquier giro de retorno es legal.",
+                "b) No podía bajo ninguna circunstancia hacer giro en “U”.",
+                "c) La señal indica que si se puede girar en “U”."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/13.jpg",
+            question: "17. Esta señal que se le muestra, indica:",
+            options: [
+                "a) Me aproximo a un giro a la derecha.",
+                "b) Me aproximo a una curva a la izquierda.",
+                "c) Todo giro izquierdo está prohibido."
+            ],
+            correct: 2
+        },
+        {
+            image: "Imagen/18.jpg",
+            question: "18. ¿Qué tipo de vehículo representa la imagen?",
+            options: [
+                "a) Un vehículo de régimen preferente.",
+                "b) Un vehículo de circulación normal.",
+                "c) Un vehículo que no es de ningún régimen."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/19.jpg",
+            question: "19. Esta señal reglamentaria que se le muestra, indica:",
+            options: [
+                "a) Use la bocina.",
+                "b) Use luces bajas.",
+                "c) Zona de silencio."
+            ],
+            correct: 2
+        },
+        {
+            image: "Imagen/20.jpg",
+            question: "20. Esta señal que se le muestra, indica:",
+            options: [
+                "a) Prohibido girar izquierdo.",
+                "b) Me aproximo a una curva a la izquierda.",
+                "c) Todo giro derecho, está prohibido."
+            ],
+            correct: 2
+        },
+        {
+            image: "Imagen/21.jpg",
+            question: "21. ¿Qué indica esta señal que le muestra?",
+            options: [
+                "a) Se trata de una vía de doble sentido.",
+                "b) Me aproximo a un paso peatonal.",
+                "c) Me aproximo a una calle transitada."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/22.jpg",
+            question: "22. ¿Qué maniobra permite esta señal que se muestra?",
+            options: [
+                "a. Siga de frente.",
+                "b. No hay paso.",
+                "c. Una sola vía."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/7.jpg",
+            question: "23. ¿Qué significado representa esta señal?",
+            options: [
+                "a) Cuidado, poblado próximo.",
+                "b) Zona escolar.",
+                "c) Todo giro izquierdo, está permitido."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/24.jpg",
+            question: "24. ¿Qué significan estas líneas que se muestran?",
+            options: [
+                "a) Vía de doble sentido.",
+                "b) Se puede aventajar.",
+                "c) Vía es de un solo sentido."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/25.jpg",
+            question: "25. Esta señal que se muestra, indica:",
+            options: [
+                "a) Debo detenerme y ceder el paso al que circula en vía preferencial.",
+                "b) Debo pasar con cuidado sonando el pito para advertir.",
+                "c) Solo debo bajar velocidad y continuar siempre."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/26.jpg",
+            question: "26. Esta señal que se muestra, indica:",
+            options: [
+                "a) Vía de doble sentido.",
+                "b) El que circula en la banda izquierda puede aventajar.",
+                "c) El que circula en la banda derecha no puede aventajar.",
+                "d) Todas las anteriores.",
+                "e) Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            image: "Imagen/24.jpg",
+            question: "27. Esta señal que se muestra, indica:",
+            options: [
+                "a) Vía de doble sentido y No puedo aventajar.",
+                "b) Vía de un solo sentido.",
+                "c) Si se puede aventajar."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/28.jpg",
+            question: "28. Esta señal que se muestra, indica:",
+            options: [
+                "a) Vía de doble sentido y puede aventajar con precaución.",
+                "b) No Puedo aventajar.",
+                "c) Todo giro izquierdo, está permitido."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/29.jpg",
+            question: "29. Estas señales que se muestran, indican:",
+            options: [
+                "a) Carril de centro para aventajar.",
+                "b) Carril izquierdo, siga de frente.",
+                "c) Carril derecho, solo puede girar derecho.",
+                "d) Todas las anteriores.",
+                "e) Ninguna de las anteriores."
+            ],
+            correct: 4
+        },
+        {
+            image: "Imagen/29.jpg",
+            question: "30. ¿Qué indican las flechas direccionales?",
+            options: [
+                "a) Que se permite la maniobra que el símbolo indica.",
+                "b) Líneas que canalizan el trafico.",
+                "c) Que no se puede girar a la derecha."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/31.jpg",
+            question: "31. ¿Qué indica este señal preventiva?",
+            options: [
+                "a) Vía de doble sentido y puedo aventajar.",
+                "b) Curva y contra curva.",
+                "c) Todo giro izquierdo, está permitido."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/32.jpg",
+            question: "32. Que indican estas marcas horizontales, que se muestran:",
+            options: [
+                "a) Peatones tienen preferencia.",
+                "b) Zona de seguridad peatonal.",
+                "c) Obligado a detenerme.",
+                "d) Todas las anteriores.",
+                "e) Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            image: "Imagen/33.jpg",
+            question: "33. ¿Qué indica para los conductores la señal de tránsito que a continuación se presenta en la figura?",
+            options: [
+                "a) Curva a la izquierda.",
+                "b) Una vía de tres carriles.",
+                "c) Puede continuar y girar desde ese carril."
+            ],
+            correct: 2
+        },
+        {
+            image: "Imagen/34.jpg",
+            question: "34. Que indica para los conductores la señal de tránsito que a continuación se presenta en la figura.",
+            options: [
+                "a) Curva pronunciada hacia la derecha.",
+                "b) Rotonda próxima.",
+                "c) Ingreso controlado."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/35.png",
+            question: "35. ¿Qué indica para Ud. la señal de tránsito que a continuación se presenta en la figura?",
+            options: [
+                "a) Curva a la derecha.",
+                "b) Giro obligatorio a la derecha.",
+                "c) Pendiente pronunciada a la derecha."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/36.jpg",
+            question: "36. ¿Qué mensaje es el de la señal de tránsito preventiva que a continuación se presenta en la figura?",
+            options: [
+                "a) Curva a la derecha.",
+                "b) Rotonda próxima.",
+                "c) Pendiente pronunciada a la derecha."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/42-1.jpg",
+            question: "37. ¿Qué debo entender ante esta señal vertical?",
+            options: [
+                "a) Puente angosto.",
+                "b) Poblado a la orilla.",
+                "c) Reducción de carril."
+            ],
+            correct: 2
+        },
+        {
+            image: "Imagen/38.jpg",
+            question: "38. ¿Que indica para los conductores la señal de tránsito que a continuación se presenta en la figura?",
+            options: [
+                "a. Está prohibido conducir un vehículo a una velocidad mayor de 45 Km/h.",
+                "b. La limitación de velocidad está destinada sólo a vehículos públicos.",
+                "c. La limitación de velocidad está destinada sólo a vehículos de dos ruedas y carretilla de mano."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/39.jpg",
+            question: "39. ¿Cuál de la maniobra es la correcta al observar la señal?",
+            options: [
+                "a) Seguir la marcha sin parar si no viene otro vehículo.",
+                "b) Detenerse.",
+                "c) Solamente observar a ambos lados izquierda derecha y seguir la marcha."
+            ],
+            correct: 1
+        },
+        {
+            image: "Imagen/40.jpg",
+            question: "40. ¿Cuál es la función de la señal vertical que a continuación se presenta en la figura?",
+            options: [
+                "a) Indica a los conductores la obligación de Detenerse.",
+                "b) Se puede bajar velocidad y continuar.",
+                "c) Puedo seguir la marcha con seguridad sin parar."
+            ],
+            correct: 0
+        },
+        {
+            image: "Imagen/32.jpg",
+            question: "41. ¿En qué lugar debo parar según la gráfica que se muestra?",
+            options: [
+                "a) Antes del paso peatonal.",
+                "b) En motocicleta sobre la señal de tránsito.",
+                "c) Por lo menos 10 metros antes del cruce."
+            ],
+            correct: 0
+        },
+        {
+            question: "42. ¿Cuál de estas señales de tránsito tiene por objeto advertir a los usuarios trabajo en la vía?",
+            isImageOptions: true,
+            options: [
+                { img: "Imagen/42-1.jpg", label: "1" },
+                { img: "Imagen/42-2.jpg", label: "2" },
+                { img: "Imagen/42-3.jpg", label: "3" }
+            ],
+            correct: 1
+        },
+        {
+            question: "43 ¿Cuál de estas señales, tiene por objeto notificar a conductores, las limitaciones y restricciones?",
+            isImageOptions: true,
+            options: [
+                { img: "Imagen/7.jpg", label: "1" },
+                { img: "Imagen/5.jpg", label: "2" },
+                { img: "Imagen/43-3.jpg", label: "3" }
+            ],
+            correct: 1
+        },
+        {
+            question: "44 ¿Cuáles de las siguientes señales es informativa?",
+            isImageOptions: true,
+            options: [
+                { img: "Imagen/25.jpg", label: "1" },
+                { img: "Imagen/44-2.jpg", label: "2" },
+                { img: "Imagen/44-3.jpg", label: "3" }
+            ],
+            correct: 2
+        },
+        {
+            question: "45. Seleccione cuál de las señales de tránsito advierte antes de un cruce en T.",
+            isImageOptions: true,
+            options: [
+                { img: "Imagen/45-1.jpg", label: "uno" },
+                { img: "Imagen/45-2.jpg", label: "dos" },
+                { img: "Imagen/45-3.png", label: "tres" }
+            ],
+            correct: 0
+        },
+        {
+            question: "46- En cuál de las siguientes figuras puedo adelantar con precaución y tomando en cuenta las técnicas para un aventajamiento seguro? ",
+            isImageOptions: true,
+            options: [
+                { img: "Imagen/46-1.png", label: "Figura 1" },
+                { img: "Imagen/46-2.png", label: "Figura 2" },
+                { img: "Imagen/46-3.png", label: "Figura 3" }
+            ],
+            correct: 1
+        },
+        {
+            question: "47.  ¿Seleccione cuál de las señales de tránsito, marcada en la vía señala un paso peatonal? ",
+            isImageOptions: true,
+            options: [
+                { img: "Imagen/8.jpg", label: "Figura 1" },
+                { img: "Imagen/47-2.png", label: "Figura 2" },
+                { img: "Imagen/47-3.png", label: "Figura 3" }
+            ],
+            correct: 0
+        },
+        {
+            question: "48  ¿En cuáles de las siguientes figuras no puedo adelantar en ninguno de los dos sentidos? ",
+            isImageOptions: true,
+            options: [
+                { img: "Imagen/46-1.png", label: "Figura 1" },
+                { img: "Imagen/46-2.png", label: "Figura 2" },
+                { img: "Imagen/46-3.png", label: "Figura 3" }
+            ],
+            correct: 0
+        },
+        {
+            question: "49. ¿Cuál es la diferencia entre la línea amarilla discontinua y línea blanca discontinua?",
+            options: [
+                "a) En ambas se puede aventajar.",
+                "b) Ambas indican que se tratan de vías de doble sentido.",
+                "c) El color amarillo indica doble sentido de circulación y el color blanco un solo sentido."
+            ],
+            correct: 2
+        },
+        {
+            question: "50. La línea continua de color blanco, me indica que:",
+            options: [
+                "a) La calle es de doble vía.",
+                "b) No debo hacer cambio de carril, es de una sola vía.",
+                "c) Puedo hacer cambio de carril."
+            ],
+            correct: 1
+        },
+        {
+            question: "51. El “alto” es una señal que se clasifica como:",
+            options: [
+                "a. Preventiva.",
+                "b. Reglamentaria o Restrictivas.",
+                "c. Informativa."
+            ],
+            correct: 1
+        },
+        {
+            question: "52. El semáforo es una señal que se clasifica como:",
+            options: [
+                "a. Preventiva.",
+                "b. Lumínica que regula la circulación vial.",
+                "c. Informativa."
+            ],
+            correct: 1
+        },
+        {
+            question: "53. ¿Qué es Regulación a brazos?",
+            options: [
+                "a) Movimientos coordinados y coherentes que realiza el agente de Tránsito sobre la vía, para el desplazamiento de los vehículos y el ordenamiento peatonal.",
+                "b) Las señales de brazos que realiza el conductor.",
+                "c) Señales que debemos ejecutar cuando tenemos desperfecto en luces direccionales."
+            ],
+            correct: 0
+        },
+        {
+            question: "54. ¿Qué se entiende por señales informativas?",
+            options: [
+                "a. Son aquellas que tienen por objeto identificar las vías y lugares por donde se va circulando, así como guiar a los conductores y peatones de manera correcta y segura.",
+                "b. Las que anuncian las vueltas de la carretera.",
+                "c. Las que se colocan en las esquinas."
+            ],
+            correct: 0
+        },
+        {
+            question: "55. ¿Cuáles son las Señales verticales?",
+            options: [
+                "a. Están pintadas en la vía.",
+                "b. Los semáforos que regulan la circulación vial.",
+                "c. Son aquellas que contienen símbolos ubicados en parales y que se ubican a la orilla de las vías, a fin de regular e informar y prevenir la circulación."
+            ],
+            correct: 2
+        },
+        {
+            question: "56. ¿Cuáles son las señales horizontales?",
+            options: [
+                "a. Son marcas y símbolos pintados en el pavimento, con fines de regulación e informar el tránsito.",
+                "b. Son aquellas que contienen símbolos ubicados en parales y que la finalidad de regular e informar sobre el tránsito.",
+                "c. Los semáforos que regulan la circulación vial."
+            ],
+            correct: 0
+        },
+        {
+            question: "57. En una rotonda de tres carriles de entrada, usted circula en el carril del centro, ¿Cuál de las siguientes maniobras es permitida?",
+            options: [
+                "a. Girar a la izquierda.",
+                "b. Seguir de frente.",
+                "c. Girar a la derecha."
+            ],
+            correct: 1
+        },
+        {
+            question: "58. En una rotonda de tres carriles de entrada, usted circula en el carril izquierdo, ¿Cuál de las siguientes maniobras es permitida?",
+            options: [
+                "a) Girar a la derecha.",
+                "b) Seguir de frente.",
+                "c) Retornar."
+            ],
+            correct: 2
+        },
+        {
+            question: "59. ¿El semáforo amarillo intermitente permanente, qué indica al conductor?",
+            options: [
+                "a. Siempre tengo la preferencia con la luz amarilla.",
+                "b. Preferencia de paso y bajar la velocidad cuando la luz roja es intermitente.",
+                "c. Reducir la velocidad e incluso parar si es necesario, debo observar los otros sentidos de circulación."
+            ],
+            correct: 2
+        },
+        {
+            question: "60. ¿Cuál es la función de las señales preventivas?",
+            options: [
+                "a) Nos advierten de peligros en la vía y la naturaleza de ese peligro.",
+                "b) Nos suministran valiosa información sobre la proximidad de gasolineras, hospitales y otros.",
+                "c) Nos suministran información sobre la proximidad de estacionamientos, áreas de restaurantes u otros."
+            ],
+            correct: 0
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let secondsElapsed = 0;
+    let timerInterval;
+
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const questionNumber = document.getElementById("question-number");
+    const nextBtn = document.getElementById("next-btn");
+    const quizContainer = document.getElementById("quiz-container");
+    const resultContainer = document.getElementById("result-container");
+    const finalScore = document.getElementById("final-score");
+    const resultMessage = document.getElementById("result-message");
+    const timerDisplay = document.getElementById("timer");
+    const imageContainer = document.getElementById("image-container");
+    const questionImage = document.getElementById("question-image");
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+            timerDisplay.textContent = `⏱️ ${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        answered = false;
+        nextBtn.disabled = true;
+        const q = questions[currentQuestionIndex];
+        questionNumber.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+        
+        if (q.image) {
+            questionImage.src = q.image;
+            imageContainer.style.display = "block";
+        } else {
+            questionImage.src = "";
+            imageContainer.style.display = "none";
+        }
+
+        questionText.textContent = q.question;
+        optionsContainer.innerHTML = "";
+
+        if (q.isImageOptions) {
+            optionsContainer.classList.add("image-options");
+        } else {
+            optionsContainer.classList.remove("image-options");
+        }
+
+        q.options.forEach((option, index) => {
+            const li = document.createElement("li");
+            li.className = "option-item";
+
+            if (q.isImageOptions) {
+                li.innerHTML = `
+                    <img src="${option.img}" alt="Opción ${option.label}" class="option-img">
+                    <span><strong>${option.label}</strong></span>
+                `;
+            } else {
+                li.textContent = option;
+            }
+
+            li.onclick = () => selectOption(index, li);
+            optionsContainer.appendChild(li);
+        });
+    }
+
+    function selectOption(selectedIndex, element) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[currentQuestionIndex];
+        const options = optionsContainer.children;
+
+        if (selectedIndex === q.correct) {
+            element.classList.add("correct");
+            score++;
+        } else {
+            element.classList.add("incorrect");
+            options[q.correct].classList.add("correct");
+        }
+
+        nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            clearInterval(timerInterval);
+            quizContainer.style.display = "none";
+            resultContainer.style.display = "block";
+            finalScore.textContent = `${score} / ${questions.length}`;
+            if (score === questions.length) {
+                resultMessage.textContent = "¡Excelente! Tienes dominio total de las normativas de la Ley 431.";
+            } else {
+                resultMessage.textContent = "Sigue repasando el manual de la Dirección de Seguridad de Tránsito para mejorar.";
+            }
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        secondsElapsed = 0;
+        quizContainer.style.display = "block";
+        resultContainer.style.display = "none";
+        clearInterval(timerInterval);
+        startTimer();
+        loadQuestion();
+    }
+
+    // Iniciar el quiz al cargar la página
+    startTimer();
+    loadQuestion();
+</script>
+
+</body>
+</html>

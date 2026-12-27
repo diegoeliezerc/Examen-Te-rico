@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Teórico - Ley 431 Nicaragua</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+        .question-box {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 25px 0;
+        }
+        .option-item {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            border-color: var(--primary-light);
+            background: #eff6ff;
+        }
+        .option-item.selected {
+            border-color: var(--primary);
+            background: #dbeafe;
+        }
+        .option-item.correct {
+            border-color: var(--success);
+            background: #ecfdf5;
+            color: #065f46;
+        }
+        .option-item.incorrect {
+            border-color: var(--error);
+            background: #fef2f2;
+            color: #991b1b;
+        }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background-color: #1e40af;
+        }
+        .btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .result-container {
+            text-align: center;
+            display: none;
+        }
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-container">
+        <h1>Examen Teórico - Ley 431</h1>
+        <div class="subtitle">Dirección de Seguridad de Tránsito - Policía Nacional de Nicaragua</div>
+        
+        <div class="quiz-header">
+            <span id="question-number">Pregunta 1 de 5</span>
+            <span id="timer">⏱️ 00:00</span>
+        </div>
+
+        <div class="question-box" id="question-text">Cargando pregunta...</div>
+
+        <ul class="options-list" id="options-container">
+            <!-- Opciones se cargan dinámicamente vía JS -->
+        </ul>
+
+        <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Siguiente Pregunta</button>
+    </div>
+
+    <div class="result-container" id="result-container">
+        <h1>¡Prueba Finalizada!</h1>
+        <p>Has completado el simulacro de la Ley 431.</p>
+        <div class="score" id="final-score">0/5</div>
+        <p id="result-message"></p>
+        <button class="btn" onclick="restartQuiz()">Reiniciar Práctica</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "1. ¿Cuál es elemento determinante en la prevención del accidente?",
+            options: [
+                "a. El ser humano y su educación.",
+                "b. La vía y su correcta construcción.",
+                "c. Las nuevas tecnologías en los vehículos."
+            ],
+            correct: 0
+        },
+        {
+            question: "2. ¿Qué es manejo defensivo?",
+            options: [
+                "a. Es conducir evitando accidentes a pesar de las acciones incorrectas de los demás usuarios y las condiciones adversas.",
+                "b. Es salir a manejar confiando en nuestras destrezas sin importar el destino.",
+                "c. Es protegerse con dispositivos especiales electrónicos que nos ayudan a evitar accidentes."
+            ],
+            correct: 0
+        },
+        {
+            question: "3. ¿Cuáles pueden ser las etapas de respuesta para evitar un accidente de tránsito?",
+            options: [
+                "a. Valorar la situación, ir atento a lo que se presente y hacer uso de la bocina.",
+                "b. Reconocer el peligro, entender(organizar) la defensa, Actuar a tiempo.",
+                "c. Conservar la calma y decidir lo más pronto posible."
+            ],
+            correct: 1
+        },
+        {
+            question: "4. ¿Cuáles son los factores en el ser humano que ayudan a desarrollar una conducción defensiva?",
+            options: [
+                "a. Conocimiento, Alerta, Buen Juicio, Previsión, Agilidad.",
+                "b. Buena salud, buena educación , cortesía todo el tiempo.",
+                "c. Sentido común y un poco de suerte."
+            ],
+            correct: 0
+        },
+        {
+            question: "5. ¿Por qué ocurre el choque con el vehículo que va adelante?",
+            options: [
+                "a. Por andar los frenos bajos e ir de prisa.",
+                "b. Por no guardar la distancia, distraerse y no anticipar lo que pasa más adelante.",
+                "c. Por el que el otro se detiene de pronto."
+            ],
+            correct: 1
+        },
+        {
+            question: "6. ¿Qué es distancia de seguridad?",
+            options: [
+                "a. La que nos permite seguir un auto sin ser vistos.",
+                "b. La que se guarda entre nosotros y el de adelante y que permita realizar las maniobras de forma segura.",
+                "c. La que recorre el vehículo desde que lo freno hasta que se detiene."
+            ],
+            correct: 1
+        },
+        {
+            question: "7. ¿Qué es distancia de Reacción?",
+            options: [
+                "a. La que se recorre sin que me dé cuenta mientras hablo por teléfono.",
+                "b. La que el vehículo recorre mientras estoy buscando aplicar el freno.",
+                "c. La que se recorre mientras me anticipo viendo hacia adelante."
+            ],
+            correct: 1
+        },
+        {
+            question: "8. ¿Qué es distancia de frenado?",
+            options: [
+                "a. Espacio que recorre el vehículo desde que aplico el freno hasta que se detiene totalmente.",
+                "b. Espacio determinado para detener el vehículo según la ley.",
+                "c. La cantidad de metros que recorre la llanta dejando la huella cuando freno."
+            ],
+            correct: 0
+        },
+        {
+            question: "9. ¿De qué factores depende la distancia de frenado?",
+            options: [
+                "a. De la destreza del conductor para aplicar el freno a tiempo.",
+                "b. De la proporción relativa entre el estado de los frenos y las condiciones del transito.",
+                "c. Del peso, carga, velocidad y del estado de las llantas y la superficie sobre la que se frena."
+            ],
+            correct: 2
+        },
+        {
+            question: "10. ¿Qué método es fácil y seguro para guardar la distancia de seguridad entre vehículos?",
+            options: [
+                "a. Calcular los metros entre vehículo y vehículo y acomodarnos según nuestra experiencia.",
+                "b. Dejar el espacio necesario para que el que viene atrás no le dé por aventajarnos.",
+                "c. Aplicar la regla del espacio (o método de los dos segundos)."
+            ],
+            correct: 2
+        },
+        {
+            question: "11. ¿Cómo se describe la regla del espacio o método de los dos segundos?",
+            options: [
+                "a. Apoyándonos en un punto de referencia calcular un tiempo mínimo de dos segundos entre los dos autos.",
+                "b. Contar dos segundos por cada vehículo que circula cercano al nuestro.",
+                "c. Aplicar un espacio delante de nuestro vehículo que podamos observar las llantas."
+            ],
+            correct: 0
+        },
+        {
+            question: "12. ¿Cómo evitar el choque con el vehículo que viene detrás del nuestro?",
+            options: [
+                "a. Guardando las distancia, haciendo las señales y no permitir se acerque mucho.",
+                "b. Siempre le puedo culpar si anda las luces de freno en mal estado.",
+                "c. No distraerme hablando por celular."
+            ],
+            correct: 0
+        },
+        {
+            question: "13. ¿Qué debemos hacer si un auto o moto nos sigue muy de cerca?",
+            options: [
+                "a. Acelerar para alejarnos.",
+                "b. Hacernos a un lado, promoviendo nos aventaje.",
+                "c. Frenar para asustarlo y que guarde distancia."
+            ],
+            correct: 1
+        },
+        {
+            question: "14. ¿Cuáles son las medidas de seguridad para abordar con seguridad una intersección?",
+            options: [
+                "a. Bajar la velocidad, señalizar con tiempo si va a girar.",
+                "b. Ubicar el carril según el giro y la vía, observar y atender la señal que regula.",
+                "c. No confiar en la preferencia, Fijarse en la circulación y pasar rápido.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "15. ¿Cuáles son las causas que ocasión accidentes en una intersección?",
+            options: [
+                "a. Desatender el alto, querer cruzar en amarillo.",
+                "b. Giros indebidos, invasión de carril, imprudencia peatonal, interceptar el paso.",
+                "c. Cambios de carril y adelantamientos en intersecciones.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "16. ¿Cuáles son las reglas básicas para realizar giros a la derecha con alto?",
+            options: [
+                "a. Pongo la señal, observo y ejecuto.",
+                "b. Señalizo, tomo mi carril con tiempo, atiendo la señal que regula, observo el área de la intersección y ejecuto.",
+                "c. Pongo la señal, me ubico para doblar y doblo hacia donde haya espacio."
+            ],
+            correct: 1
+        },
+        {
+            question: "17. ¿Qué carril debo usar si voy a girar a la izquierda desde una calle de dos carriles en el mismo sentido de circulación?",
+            options: [
+                "a. El carril derecho o el carril izquierdo da lo mismo.",
+                "b. Debo ubicar el carril izquierdo con anticipación y desde allí realizar la maniobra.",
+                "c. No debo seguir ninguna regla solo debo fijarme y ejecutar el giro."
+            ],
+            correct: 1
+        },
+        {
+            question: "18. ¿Hacia qué carril debo dirigirme en un giro a la izquierda si la vía a la que me dirijo tiene dos o más carriles en el mismo sentido?",
+            options: [
+                "a. Hacia el carril izquierdo siempre.",
+                "b. Hacia el carril del centro.",
+                "c. Hacia el carril derecho."
+            ],
+            correct: 0
+        },
+        {
+            question: "19. ¿Por qué el choque de frente es el más destructivo?",
+            options: [
+                "a. Porque los conductores no miden las consecuencias.",
+                "b. Porque las fuerzas de ambos vehículos se encuentran y se convierten en fuerzas destructivas de A hacia B y viceversa.",
+                "c. Porque generalmente uno de los vehículos es el que invade carril."
+            ],
+            correct: 1
+        },
+        {
+            question: "20. ¿Cuáles es la causa por las que produce un choque frontal?",
+            options: [
+                "a. Siempre sucede cuando el espacio es estrecho.",
+                "b. La inestabilidad de las llantas al ir a velocidad alta.",
+                "c. La invasión del carril contrario, por cualquier causa que originó la invasión de carril."
+            ],
+            correct: 2
+        },
+        {
+            question: "21. ¿Qué causales pueden llevar a un conductor invadir el carril contrario?",
+            options: [
+                "a. Ebriedad, somnolencia, aventajar sin visibilidad, estallido de llanta.",
+                "b. Abordar mal una curva, adelantamientos prohibidos, defectuosos, o sin visibilidad, etc.",
+                "c. Comportamientos temerarios, falta de control emocional.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "22. ¿Cuáles son los pasos básicos para abordar con un vehículo, una curva a la derecha asfaltada?",
+            options: [
+                "a. Todas las curvas se abordan a baja velocidad y con cautela.",
+                "b. Bajar la velocidad, colocarse cerca del borde derecho, al salir acelerar para estabilizar.",
+                "c. Bajar la velocidad, ubicarse al centro de la carretera y salir al centro del carril y acelerando."
+            ],
+            correct: 1
+        },
+        {
+            question: "23. ¿Cuáles son los pasos básicos para abordar una curva a la derecha que no es pavimentada?",
+            options: [
+                "a. Todas las curvas se abordan a baja velocidad y con cautela.",
+                "b. Bajar la velocidad, colocarse cerca del borde derecho, al romper el arco acelerar para estabilizar.",
+                "c. Bajar la velocidad, ubicarse al centro de la carretera y salir hacia el centro del carril y acelerando."
+            ],
+            correct: 2
+        },
+        {
+            question: "24. ¿Cuáles son los pasos básicos para abordar una curva a la izquierda que esta pavimentada?",
+            options: [
+                "a. Todas las curvas se abordan a baja velocidad y con cautela.",
+                "b. Bajar la velocidad, colocarse al centro del carril, al romper el arco acelerar para estabilizar.",
+                "c. Bajar la velocidad, ubicarse al centro de la carretera y romper hacia el centro del carril para salir acelerando."
+            ],
+            correct: 1
+        },
+        {
+            question: "25. ¿Cuáles son los pasos básicos para abordar una curva a la izquierda que esta no es pavimentada?",
+            options: [
+                "a. Todas las curvas se abordan a baja velocidad y con cautela.",
+                "b. Bajar la velocidad, parte derecha del carril, buscar el centro del carril y estabilizar al salir de la curva.",
+                "c. Bajar la velocidad, ubicarse al centro de la vía y buscar el centro del carril para salir acelerando."
+            ],
+            correct: 1
+        },
+        {
+            question: "26. ¿Cuáles son los errores más frecuentes al adelantar?",
+            options: [
+                "a. Salir muy de cerca del auto que deseamos adelantar, evita una buena visibilidad o regresar en caso necesario.",
+                "b. No tomar en cuenta la potencia de nuestro vehículo en relación al que vamos adelantar.",
+                "c. No considerar las prohibiciones por velocidad, empalmes, visibilidad, puentes, etc.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "27. ¿Qué debemos hacer cuando nos adelantan?",
+            options: [
+                "a. Bajar la velocidad, cargarnos a la derecha y facilitar la maniobra al que adelanta.",
+                "b. Acelerar para evitar nos rebasen porque es peligroso.",
+                "c. Nada, cada quien sabe los riesgos que asume al manejar."
+            ],
+            correct: 0
+        },
+        {
+            question: "28. ¿Qué debo suponer cuando en sentido contrario circula un equipo agrícola o un vehículo lento?",
+            options: [
+                "a. Detrás de él vienen más vehículos similares a él y será una caravana.",
+                "b. Detrás de él, vendrá seguramente algún vehículo mas rápido y conductor impaciente y va aventajar.",
+                "c. Nada, en las carreteras siempre hay espacio y no pasa nada con los tractores."
+            ],
+            correct: 1
+        },
+        {
+            question: "29. ¿Por qué el peatón es más susceptible de sufrir un accidente grave?",
+            options: [
+                "a. Por la baja percepción de riesgo de conductores y peatones.",
+                "b. Porque no todos los peatones conocen la ley y no se multan.",
+                "c. Por indisciplinados, impredecibles, imprudentes y frágiles al ser golpeados.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de los anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "30. ¿Cuáles de estas situaciones de riesgo usted identifica como situaciones de accidentes con peatones?",
+            options: [
+                "a. Usted se acerca a la parada del autobús en el carril contrario o detrás del mismo.",
+                "b. Fila de autos estacionados en zona comercial.",
+                "c. Peatón caminando de espaldas al trafico ya sea en carretera o en ciudad.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "31. ¿Cuáles de estas situaciones de riesgo usted identifica como situaciones de accidentes con peatones?",
+            options: [
+                "a. Peatón detenido sobre la doble línea amarilla.",
+                "b. Peatón caminando sobre la acera de frente al trafico.",
+                "c. Peatón esperando en el semáforo peatonal."
+            ],
+            correct: 0
+        },
+        {
+            question: "32. ¿Cuáles son las reglas básicas que debe aplicar en una rotonda?",
+            options: [
+                "a. Guiarse por las manobras de otros conductores experimentados.",
+                "b. Ser audaz para ingresar rápido y cuando está adentro ya lleva la preferencia.",
+                "c. Anticipar el carril según su destino, ceder el paso a los que ya están adentro, respetar las reglas para intersecciones."
+            ],
+            correct: 2
+        },
+        {
+            question: "33. ¿Cuál es la función del carril de la derecha en una rotonda que tiene tres carriles de ingreso, dos de circulación interna y dos de salida?",
+            options: [
+                "a. Permite doblar hacia la derecha y continuar de frente.",
+                "b. Solamente doblar a la derecha.",
+                "c. Solamente continuar de frente."
+            ],
+            correct: 0
+        },
+        {
+            question: "34. ¿Cuál es la función del carril del centro en una rotonda que tiene tres carriles de ingreso, dos de circulación interna y dos de salida?",
+            options: [
+                "a. Solamente doblar a la derecha.",
+                "b. Solamente doblar a la izquierda o retornar.",
+                "c. Solamente pasar de frente por la parte externa de la rotonda."
+            ],
+            correct: 2
+        },
+        {
+            question: "35. ¿Cuál es la función del carril izquierdo en una rotonda que tiene tres carriles de ingreso, dos de circulación interna y dos de salida?",
+            options: [
+                "a. Solamente para girar a la izquierda.",
+                "b. Solamente para retornar, girar a la izquierda o pasar de frente.",
+                "c. Solamente para retornar."
+            ],
+            correct: 1
+        },
+        {
+            question: "36. ¿A qué velocidad se debe manejar en la noche?",
+            options: [
+                "a. A la velocidad que las luces le permiten ver y en ese espacio que detecta se pueda detener.",
+                "b. A la velocidad que las señales de tránsito le permitan.",
+                "c. A un treinta por ciento menos que la velocidad diurna."
+            ],
+            correct: 0
+        },
+        {
+            question: "37. ¿Qué debo hacer en una carretera de noche si encuentro un auto en sentido contrario con luces altas?",
+            options: [
+                "a. Pedirle el cambio de luces y si no accede dejarle las luces altas.",
+                "b. Hacer el cambio de luces y continuar en mi carril.",
+                "c. Observar mi carril con la ayuda de las luces de él, bajar la velocidad y luces, mirar a la línea de borde."
+            ],
+            correct: 2
+        },
+        {
+            question: "38. ¿Por qué se debe ser cauteloso al aventajar un vehículo articulado en la carretera cuando es de noche?",
+            options: [
+                "a. Porque no me dejara adelantarlo, a ellos les da pena ser adelantados.",
+                "b. Mis luces se le reflejan en su retrovisor externo y eso le afecta y mi visibilidad delantera es errática.",
+                "c. Porque de noche los furgones caminan más rápido."
+            ],
+            correct: 1
+        },
+        {
+            question: "39. ¿Qué precauciones debo tomar al adelantar una motocicleta?",
+            options: [
+                "a. Que mi velocidad sea superior a la de la motocicleta.",
+                "b. Las mismas que aplico cuando aventajo un vehículo de cuatro ruedas.",
+                "c. Ninguna las motos en la carretera siempre se apartan."
+            ],
+            correct: 1
+        },
+        {
+            question: "40. ¿Qué es conductor desde el concepto de manejo defensivo?",
+            options: [
+                "a. Persona con la capacidad guiar un vehículo, sin ocasionar; infracciones, accidentes, descortesías, maltrato al vehículo o a los otros usuarios.",
+                "b. Persona natural autorizada mediante licencia a la conducción de vehículos según la categoría autorizada.",
+                "c. Persona que dice que nunca ha tenido un accidente a pesar de haber manejado tomado."
+            ],
+            correct: 0
+        },
+        {
+            question: "41. ¿Qué efectos tiene la ingesta de alcohol en la persona, que le impiden conducir un vehículo?",
+            options: [
+                "a. Desinhibe la personalidad y le facilita el dominio.",
+                "b. La mayoría de las personas con experiencia toman y manejan y no les pasa nada.",
+                "c. Falsa sensación de confianza, visión y audición defectuosa, pérdida del sentido, error al juzgar las distancias, velocidades, etc."
+            ],
+            correct: 2
+        },
+        {
+            question: "42. ¿Qué se considera como situación adversa al conducir?",
+            options: [
+                "a. Lluvia, iluminación, neblina.",
+                "b. Trafico excesivo, condiciones extremas de la vía.",
+                "c. Condiciones físicas o sicológicas de la persona.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "43. ¿Por qué existe la siguiente infracción: Arto. 26, No. 24.-Conducir utilizando manualmente teléfonos móviles, o cualquier otro aparato... C$ 250.00?",
+            options: [
+                "a. Porque las autoridades son anticuadas, los jóvenes podemos hablar por teléfono y conducir.",
+                "b. El celular en la actualidad es el principal elemento de distracción en la conducción.",
+                "c. Si se usa “el manos libres” no es peligroso y se pueden hacer ambas cosas."
+            ],
+            correct: 1
+        },
+        {
+            question: "44. ¿Por qué se dice que la velocidad es uno de los principales factores de riesgo en la conducción?",
+            options: [
+                "a. Porque los límites permitidos están desactualizados de acuerdo a los autos de hoy.",
+                "b. A mayor velocidad, más distancia de frenado, mayor será el impacto, menos capacidad de respuesta.",
+                "c. Porque los automóviles son cada vez as rápidos pero las población no lo entiende."
+            ],
+            correct: 1
+        },
+        {
+            question: "45. ¿Sabe usted qué hacer si se le estalla una llanta a alta velocidad?",
+            options: [
+                "a. Trabaje con el timón de acuerdo a la situación (llanta trasera o llanta delantera).",
+                "b. Libera el pedal de aceleración, Pasa a una marcha más baja,",
+                "c. Inicie a frenar gradualmente hasta detenerse, si es necesario salga de la vía.",
+                "d. Todas anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let secondsElapsed = 0;
+    let timerInterval;
+
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const questionNumber = document.getElementById("question-number");
+    const nextBtn = document.getElementById("next-btn");
+    const quizContainer = document.getElementById("quiz-container");
+    const resultContainer = document.getElementById("result-container");
+    const finalScore = document.getElementById("final-score");
+    const resultMessage = document.getElementById("result-message");
+    const timerDisplay = document.getElementById("timer");
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+            timerDisplay.textContent = `⏱️ ${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        answered = false;
+        nextBtn.disabled = true;
+        const q = questions[currentQuestionIndex];
+        questionNumber.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+        questionText.textContent = q.question;
+        
+        optionsContainer.innerHTML = "";
+        q.options.forEach((option, index) => {
+            const li = document.createElement("li");
+            li.className = "option-item";
+            li.textContent = option;
+            li.onclick = () => selectOption(index, li);
+            optionsContainer.appendChild(li);
+        });
+    }
+
+    function selectOption(selectedIndex, element) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[currentQuestionIndex];
+        const options = optionsContainer.children;
+
+        if (selectedIndex === q.correct) {
+            element.classList.add("correct");
+            score++;
+        } else {
+            element.classList.add("incorrect");
+            options[q.correct].classList.add("correct");
+        }
+
+        nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            clearInterval(timerInterval);
+            quizContainer.style.display = "none";
+            resultContainer.style.display = "block";
+            finalScore.textContent = `${score} / ${questions.length}`;
+            if (score === questions.length) {
+                resultMessage.textContent = "¡Excelente! Tienes dominio total de las normativas de la Ley 431.";
+            } else {
+                resultMessage.textContent = "Sigue repasando el manual de la Dirección de Seguridad de Tránsito para mejorar.";
+            }
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        secondsElapsed = 0;
+        quizContainer.style.display = "block";
+        resultContainer.style.display = "none";
+        clearInterval(timerInterval);
+        startTimer();
+        loadQuestion();
+    }
+
+    // Iniciar el quiz al cargar la página
+    startTimer();
+    loadQuestion();
+</script>
+
+</body>
+</html>

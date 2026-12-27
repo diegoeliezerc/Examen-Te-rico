@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen 30 Preguntas - Ley 431 Nicaragua</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 12px;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+        #timer {
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #eff6ff;
+            color: var(--primary);
+        }
+        #timer.warning {
+            background: #fef2f2;
+            color: var(--error);
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .question-image-container {
+            text-align: center;
+            margin-bottom: 18px;
+            display: none;
+        }
+        .question-image {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+            object-fit: cover;
+        }
+        .question-box {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 25px 0;
+        }
+        .option-item {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            border-color: var(--primary-light);
+            background: #eff6ff;
+        }
+        .option-item.correct {
+            border-color: var(--success);
+            background: #ecfdf5;
+            color: #065f46;
+        }
+        .option-item.incorrect {
+            border-color: var(--error);
+            background: #fef2f2;
+            color: #991b1b;
+        }
+        .options-list.image-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .options-list.image-options .option-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-bottom: 0;
+            padding: 12px;
+        }
+        .option-img {
+            max-width: 100%;
+            max-height: 100px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        .btn:hover { background-color: #1e40af; }
+        .btn:disabled { background-color: #9ca3af; cursor: not-allowed; }
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+        .btn-secondary:hover { background-color: #d1d5db; }
+        .result-container {
+            text-align: center;
+            display: none;
+        }
+        .score-badge {
+            display: inline-block;
+            padding: 20px 35px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+        .score-badge.pass {
+            background-color: #ecfdf5;
+            border: 3px solid var(--success);
+            color: #065f46;
+        }
+        .score-badge.fail {
+            background-color: #fef2f2;
+            border: 3px solid var(--error);
+            color: #991b1b;
+        }
+        .score-nota {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        .score-detail {
+            font-size: 1.1rem;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="back-link">← Volver al Menú</a>
+
+    <div id="quiz-container">
+        <h1>Examen de 30 Preguntas - Ley 431</h1>
+        <div class="subtitle">Dirección de Seguridad de Tránsito - Policía Nacional de Nicaragua</div>
+        
+        <div class="quiz-header">
+            <span id="question-number">Pregunta 1 de 30</span>
+            <span id="timer">⏱️ 30:00</span>
+        </div>
+
+        <div class="question-image-container" id="image-container">
+            <img id="question-image" class="question-image" src="" alt="Imagen de referencia">
+        </div>
+
+        <div class="question-box" id="question-text">Cargando pregunta...</div>
+
+        <ul class="options-list" id="options-container"></ul>
+
+        <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Siguiente Pregunta</button>
+    </div>
+
+    <div class="result-container" id="result-container">
+        <h1 id="result-title">¡Examen Finalizado!</h1>
+        <div id="score-badge" class="score-badge">
+            <div class="score-nota" id="final-nota">0</div>
+            <div class="score-detail" id="final-score">0 / 30 correctas</div>
+        </div>
+        <p id="result-message" style="font-size: 1.1rem; font-weight: 600;"></p>
+        <p id="time-used" style="color: #6b7280; font-size: 0.95rem;"></p>
+        <button class="btn" onclick="restartQuiz()">Nuevo Examen (30 aleatorias)</button>
+        <a href="index.html" class="btn btn-secondary" style="display:block; text-decoration:none; box-sizing:border-box;">Volver al Menú</a>
+    </div>
+</div>
+
+<script>
+    const allQuestions = [
+        // ==================== LEY NO. 431 (124 preguntas) ====================
+        { question: "1. ¿Qué es accidente de tránsito, según la ley 431?", options: ["a. La colisión o los vuelcos de los vehículos en la vía.", "b. Un choque donde resultan personas lesionadas o muertas.", "c. Acción u omisión culposa cometida por cualquier conductor, pasajero o peatón en la vía pública o privada causando daños materiales, lesiones o muerte de personas."], correct: 2 },
+        { question: "2. ¿Quiénes deben usar el Arcén?", options: ["a. Vehículos de tracción animal, bicicletas, vehículos para discapacitados y carretones halados por personas.", "b. Los vehículos de transporte pesado.", "c. Cualquier tipo de vehículo."], correct: 0 },
+        { question: "3. ¿Cuál de las siguientes conductas se establece como Conducción temeraria. ?", options: ["a. Aventajar en pendientes, curvas o puentes de forma indolente", "b. Realizar o participar en competencias de velocidad ilegales.", "c. Realizar maniobras acrobáticas con el vehículo en la vía publica ", "d. Todas las anteriores", "e. Ninguna de las anteriores"], correct: 3 },
+        { question: "4. ¿Qué significa vía de doble sentido de circulación? ", options: ["a. Que los vehículos están autorizados a circular en el mismo sentido de circulación", "b. Que los vehículos están autorizados a circular en sentidos opuestos ", "c. Que solo se desplazan autobuses y transporte pesado"], correct: 1 },
+        { question: "5. ¿Qué significa vía de un sólo sentido de circulación? ", options: ["a. Que los vehículos están autorizados a circular en el mismo sentido de circulación ", "b. Que los vehículos se desplazan en sentidos opuestos", "c. Que solo se desplazan autobuses y transporte pesado"], correct: 0 },
+        { question: "6. ¿Cuándo debo revisar las condiciones técnicas y mecánicas del vehículo?", options: ["a. Cada seis meses ", "b. Cada año. ", "c. Antes de ponerlo en marcha. "], correct: 2 },
+        { question: "7. ¿Qué es el ángulo de visibilidad al conducir un vehículo? ", options: ["a. Es el área máxima de visión que debe de tener todo conductor al desplazarse sobre la vía. ", "b. Área de amplia visibilidad en vía publica ", "c. Área de desplazamiento de los automotores "], correct: 0 },
+        { question: "8. ¿Qué es la Inspección técnica de vehículos?", options: ["a. Es el control, chequeo y revisión del vehículo.", "b. Es la verificación de las características del vehículo.", "c. Es la que permite verificar las condiciones mínimas de seguridad para su funcionamiento y circulación.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "9. ¿Qué es una Intersección?", options: ["a. Punto de convergencia de dos a más vías públicas o privadas para su unión o cruce entre sí.", "b. Una pista para automotores.", "c. Es una calle de una sola dirección."], correct: 0 },
+        { question: "10. ¿Quién es Peatón?", options: ["a. El usuario de la vía que transita en carretones.", "b. Aquellos ciclistas que hacen uso de la vía.", "c. Todo ser humano que transita por la vía pública y no conduce un vehículo automotor."], correct: 2 },
+        { question: "11. ¿Qué es Paso peatonal?", options: ["a. Es el área señalada y destinada para el paso exclusivo de peatones.", "b. El área que el peatón selecciona para cruzar la vía.", "c. Es un área señalizada para esperar el autobús."], correct: 0 },
+        { question: "12. ¿Qué es conducción temeraria?", options: ["a. Realizar o participar en competencias de velocidad ilegales.", "b. Conducir con temor en la vía.", "c. Conducir con licencia vencida."], correct: 0 },
+        { question: "13. ¿Cuáles son los vehículos de régimen preferentes?", options: ["a. Las pipas de gasolina, los recolectores de basura.", "b. Los de traslado de valores bancarios.", "c. Caravanas presidenciales, militares, de gobierno, cruz roja, auto patrullas de la Policía Nacional."], correct: 2 },
+        { question: "14. ¿Qué es régimen preferente?", options: ["a. Es el régimen de preferencia de circulación para los vehículos autorizados por la ley 431.", "b. Permiso que se solicita ante la autoridad de aplicación.", "c. Los que usan dispositivos sonoros comerciales."], correct: 0 },
+        { question: "15. ¿Qué es infracción de tránsito?", options: ["a. La acción u omisión contraria a la ley 431 y su reglamento.", "b. La multa a pagar establecida en el arto 26.", "c. Desconocimiento de la ley 431."], correct: 0 },
+        { question: "16. ¿Qué es Suspensión de licencia?", options: ["a. Las multas que se aplica a conductores que violan o infringen la ley.", "b. Es la acción administrativa que ejerce Seguridad de Tránsito de la Policía Nacional por infracciones de mayor peligrosidad y peligrosas.", "c. La retención del vehículo."], correct: 1 },
+        { question: "17. ¿A que están obligados los medios de transporte de tracción humana o animal?", options: ["a. Colocar señales lumínicas, cintas adhesivas reflexivas, en la parte delantera y trasera del medio de transporte.", "b. Si hacen infracciones se les aplicará lo establecida en el artículo 26 de la ley 431.", "c. Deben pagar sus multas en sesenta días o se les duplica."], correct: 0 },
+        { question: "18. ¿Cuándo se establece la reincidencia de infracciones?", options: ["a. Al acumular en un año, 3 infracciones de mayor peligrosidad, 6 peligrosas o una combinación de 4 de los dos tipos de infracciones.", "b. Al no respetar las señales e invadir carril al mismo tiempo.", "c. Cuando el agente así lo considere."], correct: 0 },
+        { question: "19. ¿Por cuánto tiempo se suspenderá la licencia de conducir cuando se determine la primera reincidencia?", options: ["a. Tres meses.", "b. Seis meses.", "c. Un año."], correct: 0 },
+        { question: "20. ¿Qué otra sanción causa la reincidencia por infracciones?", options: ["a. Curso de Adiestramiento vial.", "b. Seminario para conductores ebrios.", "c. Solo se pagará las multas."], correct: 0 },
+        { question: "21. ¿Qué periodo de suspensión se aplica en los casos de las infracciones establecidas en los numerales 1), 2), 3), 4), 5) y 6) del artículo 26?", options: ["a. De tres meses hasta un año.", "b. Segunda ocasión 6 meses.", "c. Tercera ocasión 1 año."], correct: 0 },
+        { question: "22. ¿Qué sanciones se aplican a los conductores temerarios?", options: ["a. Serán responsables de infracción de conducción temeraria y se les aplicará la multa correspondiente.", "b. Responderán por la responsabilidad penal y civil que corresponda.", "c. Responderán por la deliberada transgresión a las normas de tránsito.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "23. ¿Cuántas infracciones puede aplicar el agente de tránsito a un conductor en un mismo momento?", options: ["a. Solamente una infracción.", "b. La o las infracciones cometidas.", "c. No más de tres."], correct: 1 },
+        { question: "24. ¿Qué es la prueba de concentración de alcohol en sangre?", options: ["a. Es el examen al que están obligados los conductores de vehículos automotores, cuando se vean involucrados en accidentes de tránsito.", "b. Los pasajeros, peatones pueden hacerse la prueba en la cruz roja.", "c. Es la prueba de sangre para saber el tipo de sangre."], correct: 0 },
+        { question: "25. ¿Con cuántos gramos de alcohol se establece el estado de embriaguez ligera, según la tasa de alcoholemia?", options: ["a. Concentración superior de 0.5 a hasta 1 gramo de alcohol por litro de sangre.", "b. Concentración de 0.00 a 0.3 gramos de alcohol.", "c. Concentración de 1 grado a 1.2 grados de alcohol."], correct: 0 },
+        { question: "26. ¿Con cuántos gramos de alcohol se establece el estado de embriaguez, según la tasa de alcoholemia?", options: ["a. Concentración de 5 gramos de alcohol.", "b. Concentración de más de 1 gramo hasta 2 gramos de alcohol por litro de sangre.", "c. Concentración de 1 grado a 1.2 grados de alcohol."], correct: 1 },
+        { question: "27. ¿Qué boleta me sirve de licencia provisional cuando me multan?", options: ["a. La boleta roja por un periodo de 72 horas.", "b. La boleta amarilla por el periodo de treinta días.", "c. La boleta roja por 24 horas."], correct: 1 },
+        { question: "28. ¿Con cuántos gramos de alcohol se establece el estado de embriaguez extrema?", options: ["a. Concentración superior a 2 gramos de alcohol por litro de sangre.", "b. Concentración de 0.5 gramos de alcohol.", "c. Concentración de más de 1 gramo hasta 2 gramos de alcohol por litro de sangre."], correct: 0 },
+        { question: "29. ¿Qué ocurre cuando el conductor se niegue a la realización del examen de alcoholimetría?", options: ["a. Levantará un acta con la presencia de dos testigos plenamente identificados por la autoridad en el lugar y se deberá anexar el expediente.", "b. Se le duplicara la multa.", "c. Se le imputaran cargos de desobediencia civil."], correct: 0 },
+        { question: "30. ¿Cuál de estas situaciones se cumple cuando se aplica la retención por embriaguez?", options: ["a. Se retendrá al conductor hasta por 12 horas y será ubicado separado de las personas detenidas por otras circunstancias.", "b. El afectado puede pagar una fianza y salir libre de cargos sin perjuicio de aplicar las sanciones administrativas que correspondan.", "c. Levantará un acta con la presencia de dos testigos en el lugar y se deberá anexar el expediente."], correct: 0 },
+        { question: "31. ¿A que está obligado el conductor, que se vea involucrados, en accidente de tránsito, con muertos y lesionados?", options: ["a. Permanecer en el lugar en espera de la Policía Nacional.", "b. Buscar un arreglo de mediación.", "c. Únicamente reportar caso a las aseguradoras."], correct: 0 },
+        { question: "32. ¿Para qué le sirve la resolución de accidente de tránsito?", options: ["a. Esta tendrá carácter de sentencia firme.", "b. Bastará su presentación para su debido reclamo por parte interesada.", "c. Se debe presentar en los talleres autorizados."], correct: 1 },
+        { question: "33. ¿Cuál es la instancia competente para la investigación de los accidentes de tránsito?", options: ["a. La especialidad de seguridad de transito de la policía nacional.", "b. La policía nacional.", "c. Las compañías aseguradoras."], correct: 0 },
+        { question: "34. ¿Para quienes es obligatorio el uso del cinturón de seguridad?", options: ["a. Los ocupantes del asiento delantero.", "b. Niños menores de siete años en el asiento trasero.", "c. Los ocupantes del asiento delantero y los niños menores de siete años en el asiento trasero."], correct: 2 },
+        { question: "35. ¿Para quienes es exigido el uso del casco de seguridad?", options: ["a. Conductores de motocicleta.", "b. Ciclistas en competencias de velocidad.", "c. Conductor y pasajero de motocicleta."], correct: 2 },
+        { question: "36. ¿Qué medidas de seguridad establece la ley para niños menores de siete años al ser transportados?", options: ["a. Uso de sillas adecuadas o sistemas de retención infantil solo en el asiento trasero.", "b. Se permite transportar niños menores de siete años en el asiento delantero si van en sillas especiales.", "c. Los Niños pueden viajar en asiento delantero si usan el cinturón."], correct: 0 },
+        { question: "37. ¿Cuáles son los tipos de licencia de conducir establecidos en Nicaragua?", options: ["a. Menor de edad, ordinaria y profesional.", "b. Ordinaria y profesional.", "c. Profesional, especial, ordinaria y de menor de edad."], correct: 2 },
+        { question: "38. ¿Cuáles de las abajo mencionadas son infracciones de Mayor Peligrosidad?", options: ["a. Conducir en estado de embriaguez extrema.", "b. Estacionarse frente a hidrantes.", "c. Conducir sin portar el seguro."], correct: 0 },
+        { question: "39. ¿Cuáles de los siguientes vehículos deben circular en el carril derecho?", options: ["a. Bomberos y vehículos híbridos.", "b. Transporte de carga y pasajero y vehículos lentos.", "c. Los carretones empujados por personas en las carreteras."], correct: 1 },
+        { question: "40. ¿Cuál de las mencionadas es una de las técnicas para aventajar?", options: ["a. Observar si el vehículo que esta atrás y el de adelante no van a realizar la misma maniobra.", "b. Observar si en el carril derecho existe suficiente espacio para aventajar.", "c. Calcular la posición de mi vehículo con respecto al espacio."], correct: 0 },
+        { question: "41. ¿En cuáles lugares se aplica multa por aventajar?", options: ["a. En puente, curva y tramos estrechos.", "b. Intersecciones, pasos a desnivel y cuestas.", "c. En pendientes, curvas o puentes."], correct: 2 },
+        { question: "42. ¿Cómo se clasifican los Vehículos según su naturaleza?", options: ["a. Vehículos de Tracción mecánica. Y delantera.", "b. Vehículos de Tracción humana y mecánica.", "c. Vehículos de Tracción animal, tracción humana y vehículo automotor."], correct: 2 },
+        { question: "43. ¿Qué infracción se comete si circula a un diez por ciento más del límite?", options: ["a. Exceso de velocidad.", "b. Manejo temerario.", "c. Exposición de personas al peligro."], correct: 0 },
+        { question: "44. ¿Cuál es La velocidad Máxima permitida para conducir en zonas escolares, con alumnos presentes?", options: ["a. 15 Km/h.", "b. 25 Km/h.", "c. 30 Km/h."], correct: 1 },
+        { question: "45. ¿Qué debo hacer cuando el peatón está usando la zona de seguridad o cruce peatonal?", options: ["a. Reducir la velocidad y tener cuidado.", "b. Detenerse.", "c. Conservar la velocidad y pitarle."], correct: 1 },
+        { question: "46. ¿Cuándo puedo adelantar excepcionalmente con línea continua amarilla?", options: ["a. Cuando no vienen vehículos en sentido contrario.", "b. Siempre que lo haga con precaución.", "c. Nunca debo adelantar en línea amarilla continua."], correct: 2 },
+        { question: "47. ¿Puedo girar a la derecha con el semáforo en luz roja?", options: ["a. No, se debe respetar siempre la luz.", "b. Si, en todas las circunstancias.", "c. Solo que esté autorizado según la ley."], correct: 2 },
+        { question: "48. ¿Por cuáles de éstas situaciones me pueden suspender la Licencia de Conducir?", options: ["a. Conducir en estado de ebriedad.", "b. Provocar accidentes y darme a la fuga.", "c. Exceso de Velocidad.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "49. ¿Cuáles son los periodos de suspensión de la Licencia de conducir por reincidencia?", options: ["a. La primera vez 3 meses; segunda vez 6 meses; tercera vez 1 año, cuarta vez definitiva.", "b. La primera vez 3 meses; segunda vez 1 año; tercera vez definitiva.", "c. Desde la primera vez se suspende por un año."], correct: 0 },
+        { question: "50. ¿Cuál es la velocidad máxima permitida en carreteras?", options: ["a. 60 Kph.", "b. 100 kph o lo que indique la señal.", "c. 80 kph."], correct: 1 },
+        { question: "51. ¿Cuál es la velocidad máxima permitida en calles y avenidas?", options: ["a. 60 Kph.", "b. Varía según la corriente del tráfico.", "c. 45 kph o lo que indique la señal."], correct: 2 },
+        { question: "52. ¿Cuál es la velocidad máxima permitida en pistas?", options: ["a. 60 Kph o lo que indique la señal.", "b. Varía según la corriente del tráfico.", "c. 45 kph o lo que indique la señal."], correct: 0 },
+        { question: "53. ¿Cuáles son las conductas temerarias señaladas en el arto 26. bis?", options: ["a. Participar en competencias de velocidad ilegales.", "b. Circular a una velocidad que exceda el 30% del límite permitido.", "c. Realizar aventajamientos de forma indolente.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "54. ¿Qué vehículos están obligados a circular en las vías de dos carriles de un solo sentido, siempre en el carril derecho?", options: ["a. Carga y pasajero y vehículos lentos.", "b. Camiones, taxis y escuelas de manejo.", "c. Los vehículos expresos."], correct: 0 },
+        { question: "55. ¿Quiénes están obligados a circular por la derecha del arcén?", options: ["a. Pesados para no entorpecer el tráfico.", "b. Los vehículos de tracción animal y humana.", "c. Las motocicletas."], correct: 1 },
+        { question: "56. ¿Cuándo puede un vehículo automotor circular por el arcén?", options: ["a. No es permitido circular sobre el Arcén.", "b. La excepción trata cuando algún vehículo va girar a la derecha.", "c. En vías de un solo carril, cuando un vehículo esta inmovilizado en el carril."], correct: 2 },
+        { question: "57. ¿Qué documentos que debe portar al conducir?", options: ["a. Licencia de conducir.", "b. Licencia de Circulación.", "c. Seguro de responsabilidad civil.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "58. ¿Qué tipo de luces se deben de usar en horas de la noche, en las zonas urbanas?", options: ["a. Luces altas.", "b. Luces bajas.", "c. Depende de las circunstancias."], correct: 1 },
+        { question: "59. ¿En cuáles circunstancias se deben utilizar las luces bajas en carreteras?", options: ["a. Cuando circulen vehículos en sentido opuesto.", "b. Cuando me acerco a poblados o peatones de frente.", "c. Cuando circule en un carril en sentido contrario al normalmente utilizado.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "60. ¿Qué debo hacer cuando circulo en un carril en sentido contrario al normalmente utilizado, que excepcionalmente esté autorizado para circular?", options: ["a. Tocar la bocina o pito.", "b. Conducir con precaución.", "c. Usar el sistema de luces."], correct: 2 },
+        { question: "61. ¿Por cuáles de estas situaciones el conductor deberá ser detenido según el arto 122?", options: ["a. Cuando resulten personas fallecidas.", "b. Cuando las personas resulten con lesiones gravísimas y graves.", "c. Cuando los detenidos fuesen a consecuencia de lesiones leves, los involucrados serán puestos bajo arresto domiciliar.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "62. ¿Por cuánto tiempo se podrá retener a un conductor que se moviliza en estado de embriaguez?", options: ["a. 8 horas.", "b. 10 horas.", "c. 12 horas."], correct: 2 },
+        { question: "63. ¿Cuáles límites de velocidad prevalecen en carreteras?", options: ["a. Los que indiquen las señales de tránsito.", "b. Los que indiquen los agentes de tránsito.", "c. 100 kph."], correct: 0 },
+        { question: "64. ¿En qué situaciones la Policía Nacional puede retener un vehículo?", options: ["a. Cuando circula Sin placas.", "b. Cuando circula Sin seguro.", "c. Cuando circula Sin licencia de circulación.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "65. ¿De qué forma se determina cuando se tiene la preferencia en una intersección?", options: ["a. Cuando circula sobre avenidas.", "b. De acuerdo a la señal que regula.", "c. Cuando circula en las pistas."], correct: 1 },
+        { question: "66. ¿Qué debo de realizar para cambiar de carril o para doblar en una esquina?", options: ["a. Señalizar para avisar al que circula en el carril contiguo.", "b. Calcular la velocidad, trayectoria y distancia, chequear el retrovisor y el punto ciego.", "c. Aumentar la aceleración para ocupar rápido el carril.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "67. ¿Qué medidas de advertencia debo considerar al estacionarme?", options: ["a. Encender las luces de parqueo y hacerme a la derecha gradualmente.", "b. Hacer la maniobra en el primer espacio disponible.", "c. Poner el pide vía solamente."], correct: 0 },
+        { question: "68. ¿Qué debo hacer ante la presencia de un vehículo de régimen preferente?", options: ["a. Hacerme a la derecha o izquierda y cederle el paso.", "b. Detener la marcha y seguirlo para aprovechar.", "c. Bajar la velocidad."], correct: 0 },
+        { question: "69. ¿Cuáles de los mencionados son vehículos de régimen preferente?", options: ["a. Las grúas, los traslados de valores, los transportes de tóxicos y explosivos.", "b. Las caravanas oficiales del gobierno.", "c. Vehículos de carga liviana."], correct: 1 },
+        { question: "70. ¿Se puede aventajar un vehículo que va lento en la carretera?", options: ["a. Solamente si él se hace un lado y cede el paso.", "b. Siempre que el carril contrario este libre.", "c. Se puede aventajar con precaución."], correct: 0 },
+        { question: "71. ¿Cuál es el factor determinante para prevenir accidentes de tránsito?", options: ["a. Vía.", "b. Ser humano.", "c. Vehículo."], correct: 1 },
+        { question: "72. ¿Qué es distancia de frenado?", options: ["a. La que recorre el vehículo desde que se le aplican los frenos hasta detenerse.", "b. La que recorre desde q percibo el riego hasta que presiono el freno.", "c. La suma de la distancia de parada y de la distancia de frenado."], correct: 0 },
+        { question: "73. ¿Quién tiene la preferencia de paso, donde no existan señales de tránsito?", options: ["a. El vehículo que continúe en la vía por la cual circula tendrá preferencia de paso sobre los vehículos que vayan a ingresar a dicha vía.", "b. El que va se desplaza en la avenida.", "c. El que llega primero a la esquina."], correct: 0 },
+        { question: "74. ¿Qué pasos debo ejecutar cuando voy a ocupar otro carril distinto al que yo circulo?", options: ["a. Poner el pide vía con anticipación.", "b. Verificar por los espejos retrovisores.", "c. Respetar la prioridad del que circule por el carril que pretendo ocupar.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "75. ¿Cuál señal de tránsito es la prevalece en una intersección?", options: ["a. Semáforo.", "b. Agente de tránsito.", "c. Los altos y líneas de pare."], correct: 1 },
+        { question: "76. ¿Quién tiene preferencia de paso cuando dos vehículos que circulen en sentido contrario van a tomar la misma vía en el mismo sentido de circulación, y no hay señales?", options: ["a. El que va a girar a la izquierda.", "b. El que gira a la derecha.", "c. El que va a ingresar."], correct: 1 },
+        { question: "77. ¿Qué es paso a desnivel?", options: ["a. Es donde dos vías se interceptan, una por encima de la otra para que la circulación se realice a diferentes niveles de la superficie.", "b. Punto de convergencia de dos o más vías.", "c. Paso de seguridad de peatones y vehículos."], correct: 0 },
+        { question: "78. ¿Quién tiene preferencia en un sitio estrecho?", options: ["a. El que entra primero.", "b. El vehículo de pasajeros.", "c. Los taxis siempre tienen preferencia."], correct: 0 },
+        { question: "79. ¿Cuándo se puede efectuar el aventajamiento por la derecha?", options: ["a. Únicamente: cuando se encuentre inmovilizado un vehículo.", "b. Bajo ninguna circunstancia se puede aventajar por la derecha en vías de un solo carril.", "c. Cuando hay reductores de velocidad."], correct: 0 },
+        { question: "80. ¿Qué precauciones debo tener al incorporarme al tráfico?", options: ["a. Señalizar con los pide vía.", "b. Verificar con los retrovisores.", "c. Esperar a que la circulación lo permita.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "81. ¿Por qué no debo entrar a la intersección con luz verde, si previsiblemente no llegare al otro lado?", options: ["a. No hay limitante si tengo la luz verde.", "b. Para no obstruir la circulación trasversal.", "c. Porque si espero atraso el trafico."], correct: 1 },
+        { question: "82. ¿Para qué maniobras está indicada la marcha en reversa?", options: ["a. Para ingresar a garajes y maniobras de parqueo.", "b. Para retornar en U.", "c. Se puede retroceder siempre."], correct: 0 },
+        { question: "83. ¿Cuándo se puede aventajar por el carril izquierdo?", options: ["a. Nunca se debe aventajar por la izquierda.", "b. Cuando se presenten las condiciones.", "c. Siempre se aventaja por el carril izquierdo."], correct: 2 },
+        { question: "84. ¿Por qué no debo adelantar en línea continua amarilla?", options: ["a. Porque se invade el carril contrario.", "b. Porque la señal lo está prohibiendo.", "c. Porque es peligroso un choque de frente.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "85. ¿Qué es lo primero antes de iniciar la marcha con un vehículo?", options: ["a. Colocarse el cinturón de seguridad.", "b. Arreglar los espejos retrovisores.", "c. Adoptar una postura correcta, para lo cual debe acomodar el asiento."], correct: 2 },
+        { question: "86. ¿A qué velocidad se debe circular al aproximarse a un paso a desnivel?", options: ["a. La misma velocidad que se desplaza en la calle.", "b. Se debe tomar el impulso necesario.", "c. Por debajo de la velocidad máxima permitida."], correct: 2 },
+        { question: "87. ¿Cuál es el límite de velocidad máximo permitido según la Ley 431 para calles y avenidas?", options: ["a. 45 kph.", "b. 60kph.", "c. 25kph."], correct: 0 },
+        { question: "88. ¿Cuál es el límite de velocidad permitida para pistas?", options: ["a. 45 kilómetros por hora.", "b. 25 kilómetros por hora.", "c. 60 kilómetros por hora."], correct: 2 },
+        { question: "89. ¿Por qué no se debe aventajar en pendientes?", options: ["a. Por la falta de pericia lo que hace peligrosa la maniobra.", "b. Porque la ley lo prohíbe.", "c. Porque el vehículo pierde potencia."], correct: 1 },
+        { question: "90. ¿Por qué es prohibido aventajar en puentes?", options: ["a. Por falta de visibilidad y la ley no lo prohíbe.", "b. Por reducción del espacio y la ley lo prohíbe.", "c. Porque todos los puentes son angostos."], correct: 1 },
+        { question: "91. ¿Por qué es prohibido aventajar en curvas?", options: ["a. Por falta de visibilidad.", "b. Porque no hay visibilidad y se invade el carril contrario.", "c. Porque la ley lo prohíbe.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "92. ¿Cuál es la velocidad máxima al circular dentro de la rotonda?", options: ["a. 45km por hora.", "b. 30 km por hora o lo que la señal indique.", "c. 35 km por hora."], correct: 1 },
+        { question: "93. ¿A quién se le otorga la licencia de tipo profesional?", options: ["a. A quienes ostentan título profesional.", "b. Quienes ejerzan de forma permanente la labor de la conducción, haciendo de ello una labor profesional.", "c. Aquellos conductores con más de un año de tener la ordinaria."], correct: 1 },
+        { question: "94. ¿Cuándo es retenida la licencia de conducir por la autoridad?", options: ["a. En los casos de infracción y vencimiento.", "b. En casos de cambios de cambio de domicilio.", "c. En casos de cambio de dueño del vehículo."], correct: 0 },
+        { question: "95. ¿En qué otros casos la licencia de conducir es retenida por la autoridad?", options: ["a. Suspensión temporal o cancelación de la misma.", "b. Cambio de domicilio.", "c. Cambio de dueño del vehículo."], correct: 0 },
+        { question: "96. ¿Qué debo hacer si el vehículo sufre un desperfecto mecánico en el paso a desnivel?", options: ["a. Avisar al mecánico que venga a repararlo.", "b. Colocar los triángulos de seguridad y buscar la forma de desalojar la vía.", "c. Avisar al seguro y a la Policía."], correct: 1 },
+        { question: "97. ¿A qué distancia se deben colocar los triángulos de seguridad en el perímetro urbano?", options: ["a. A diez metros del vehículo, aproximadamente.", "b. A veinte metros del vehículo, aproximadamente.", "c. Por el costado derecho vehículo."], correct: 0 },
+        { question: "98. ¿Por qué se debe apagar el motor cuando se carga combustible?", options: ["a. Para ahorrar combustible.", "b. Para evitar ruidos innecesarios.", "c. Porque la ley lo establece."], correct: 2 },
+        { question: "99. ¿En qué condiciones el peatón tiene derecho de paso preferencial?", options: ["a. Cuando cruza cualquier calle en los lugares señalizado.", "b. Donde haya semáforo peatonal en luz verde.", "c. Cuando el agente de tránsito le indique.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "100. ¿Qué significa Estacionarse?", options: ["a. Detener un vehículo en la vía pública con o sin el conductor dentro de él.", "b. Ubicar el vehículo en un lugar determinado.", "c. Paralizar un vehículo en la vía pública, con o sin el conductor, por un período mayor que el necesario para dejar o recibir pasajeros."], correct: 0 },
+        { question: "101. ¿Qué es Intersección?", options: ["a. El área común de calzadas que no se cruzan o divergen.", "b. Punto de convergencia de dos o más vías, para su unión o cruce entre si.", "c. La línea perpendicular a la calzada, demarcada o imaginaria que determina las áreas con sentido de tránsito opuesto."], correct: 1 },
+        { question: "102. ¿Qué es línea de pare o de detención?", options: ["a. Lugar donde los vehículos deben de parar, para ceder el paso a los vehículos o peatones.", "b. El paso de cebra.", "c. La línea imaginaria, ubicada a menos de un metro después del paso de peatones."], correct: 0 },
+        { question: "103. ¿Cuáles prohibiciones normativas son correctas para las intersecciones?", options: ["a. No aventajar, no girar en U, no estacionar, no cambiar de carril.", "b. No aventajar, no girar a la izquierda, solo a la derecha.", "c. No cruzar en rojo, no aventajar, no hay paso de autos."], correct: 0 },
+        { question: "104. ¿De qué color deben ser las luces bajas o altas que proyectan hacia adelante los vehículos?", options: ["a. Blancas.", "b. Blancas o amarillas.", "c. Rojas o amarillas."], correct: 0 },
+        { question: "105. ¿De qué color deben ser las luces de pide vía?", options: ["a. Blancas.", "b. Amarillas.", "c. Rojas."], correct: 1 },
+        { question: "106. ¿Qué luces no pueden llevar por la noche el vehículo en las carreteras al circular por un poblado?", options: ["a. Luces altas.", "b. Luces bajas.", "c. Cualquier tipo de luz."], correct: 0 },
+        { question: "107. ¿En qué horario se deben encender las luces cuando se está circulando?", options: ["a. Entre las seis de la mañana y seis de la tarde.", "b. Entre las cinco de la mañana y seis de la tarde.", "c. Entre las seis de la tarde y seis de la mañana."], correct: 2 },
+        { question: "108. ¿Qué debo de hacer cuando se aproxima un vehículo de régimen preferente en el mismo sentido?", options: ["a. Acelerar y circular delante del vehículo de emergencia.", "b. Frenar bruscamente.", "c. Conducir el vehículo lo más a la izquierda o a la derecha posible, con el objeto de despejar la vía."], correct: 2 },
+        { question: "109. ¿En qué circunstancias también es obligatorio el uso del sistema de luces?", options: ["a. Cuando las condiciones meteorológicas lo exigen.", "b. En tiempo de lluvia, humo y polvo.", "c. Cuando circule en sentido contrario de manera autorizada.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "110. ¿En qué lugares es prohibido estacionarse?", options: ["a. Frente a garaje, hidrante, frente a hospitales.", "b. De siete pm a 6 pm en las vías principales.", "c. Donde los CPF lo impidan."], correct: 0 },
+        { question: "111. ¿Cómo debe estacionarse en una carretera?", options: ["a. Fuera de la calzada, dejando libre el arcén.", "b. Por el lado izquierdo, sin obstaculizar la libre circulación.", "c. Si no voy a tardar lo hago un poco a la orilla."], correct: 0 },
+        { question: "112. ¿En cuáles de las circunstancias el vehículo será trasladado al depósito?", options: ["a. Por exceso de pasajero.", "b. Cuando sea estacionado en lugares no autorizado.", "c. Por no andar luces de pide vía."], correct: 1 },
+        { question: "113. ¿De cuánto es el término de Ley 431, para inscripción de cambio de propietario?", options: ["a. 50 días.", "b. 60 días.", "c. 90 días."], correct: 1 },
+        { question: "114. ¿En qué circunstancia debe apagar el motor del vehículo?", options: ["a. Cuando estoy la bahía de buses.", "b. En lugares cerrados.", "c. Cuando abordo un pasajero."], correct: 1 },
+        { question: "115. ¿Cuándo puedo circular en retroceso?", options: ["a. Cuando me equivoque de paso en una intersección.", "b. Para cambiar de carril.", "c. Para estacionarse."], correct: 2 },
+        { question: "116. ¿Qué es acera?", options: ["a. Espacio para que caminen los niños en bicicleta.", "b. Parte superior de la vía destinada a la circulación peatonal.", "c. Espacio para que circulen los patinadores."], correct: 1 },
+        { question: "117. ¿Cuál es la velocidad máxima al circular en zona escolar?", options: ["a. 45km por hora.", "b. 30 km por hora.", "c. 25 km por hora."], correct: 2 },
+        { question: "118. ¿Cuál es la velocidad máxima al circular en camino?", options: ["a. 25 km por hora.", "b. 35 km por hora.", "c. No hay velocidad establecida."], correct: 2 },
+        { question: "119. ¿En qué carril debe circular si usted conduce a una velocidad inferior a la establecida por la señalización de tránsito?", options: ["a. Carril izquierdo.", "b. Carril derecho.", "c. Carril del centro."], correct: 1 },
+        { question: "120. ¿Cuáles de estas reglas debo aplicar para circular en rotonda?", options: ["a. No Cambiar de Carril.", "b. No Estacionarse.", "c. No Retroceder.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "121. ¿Por qué lado se debe de bajar el pasajero?", options: ["a. Puerta izquierda.", "b. Puerta derecha.", "c. Cualquiera de las puertas."], correct: 1 },
+        { question: "122. ¿Al bajar de los vehículos, que deben hacer los peatones?", options: ["a. Deben cruzar inmediatamente por delante del vehículo que bajó.", "b. Deben cruzar inmediatamente por detrás del vehículo que bajó.", "c. Debe esperar que el vehículo del que bajó avance hasta tener la suficiente visibilidad para cruzar la vía."], correct: 2 },
+        { question: "123. ¿Quién tiene preferencia en una pendiente estrecha y hacia arriba?", options: ["a. El que va subiendo.", "b. El que va bajando.", "c. El que entro primero."], correct: 0 },
+        { question: "124. ¿Cuándo puede aventajar a un vehículo lento que ya ocasiono una fila y hay línea continua?", options: ["a. Cuando él se hace a un lado y permite el paso.", "b. Cuando usted percibe que no hay peligro.", "c. Debe esperar a que la señal lo permita."], correct: 0 },
+
+        // ==================== MANEJO DEFENSIVO (45 preguntas) ====================
+        { question: "1. ¿Cuál es elemento determinante en la prevención del accidente?", options: ["a. El ser humano y su educación.", "b. La vía y su correcta construcción.", "c. Las nuevas tecnologías en los vehículos."], correct: 0 },
+        { question: "2. ¿Qué es manejo defensivo?", options: ["a. Es conducir evitando accidentes a pesar de las acciones incorrectas de los demás usuarios y las condiciones adversas.", "b. Es salir a manejar confiando en nuestras destrezas sin importar el destino.", "c. Es protegerse con dispositivos especiales electrónicos que nos ayudan a evitar accidentes."], correct: 0 },
+        { question: "3. ¿Cuáles pueden ser las etapas de respuesta para evitar un accidente de tránsito?", options: ["a. Valorar la situación, ir atento a lo que se presente y hacer uso de la bocina.", "b. Reconocer el peligro, entender(organizar) la defensa, Actuar a tiempo.", "c. Conservar la calma y decidir lo más pronto posible."], correct: 1 },
+        { question: "4. ¿Cuáles son los factores en el ser humano que ayudan a desarrollar una conducción defensiva?", options: ["a. Conocimiento, Alerta, Buen Juicio, Previsión, Agilidad.", "b. Buena salud, buena educación , cortesía todo el tiempo.", "c. Sentido común y un poco de suerte."], correct: 0 },
+        { question: "5. ¿Por qué ocurre el choque con el vehículo que va adelante?", options: ["a. Por andar los frenos bajos e ir de prisa.", "b. Por no guardar la distancia, distraerse y no anticipar lo que pasa más adelante.", "c. Por el que el otro se detiene de pronto."], correct: 1 },
+        { question: "6. ¿Qué es distancia de seguridad?", options: ["a. La que nos permite seguir un auto sin ser vistos.", "b. La que se guarda entre nosotros y el de adelante y que permita realizar las maniobras de forma segura.", "c. La que recorre el vehículo desde que lo freno hasta que se detiene."], correct: 1 },
+        { question: "7. ¿Qué es distancia de Reacción?", options: ["a. La que se recorre sin que me dé cuenta mientras hablo por teléfono.", "b. La que el vehículo recorre mientras estoy buscando aplicar el freno.", "c. La que se recorre mientras me anticipo viendo hacia adelante."], correct: 1 },
+        { question: "8. ¿Qué es distancia de frenado?", options: ["a. Espacio que recorre el vehículo desde que aplico el freno hasta que se detiene totalmente.", "b. Espacio determinado para detener el vehículo según la ley.", "c. La cantidad de metros que recorre la llanta dejando la huella cuando freno."], correct: 0 },
+        { question: "9. ¿De qué factores depende la distancia de frenado?", options: ["a. De la destreza del conductor para aplicar el freno a tiempo.", "b. De la proporción relativa entre el estado de los frenos y las condiciones del transito.", "c. Del peso, carga, velocidad y del estado de las llantas y la superficie sobre la que se frena."], correct: 2 },
+        { question: "10. ¿Qué método es fácil y seguro para guardar la distancia de seguridad entre vehículos?", options: ["a. Calcular los metros entre vehículo y vehículo y acomodarnos según nuestra experiencia.", "b. Dejar el espacio necesario para que el que viene atrás no le dé por aventajarnos.", "c. Aplicar la regla del espacio (o método de los dos segundos)."], correct: 2 },
+        { question: "11. ¿Cómo se describe la regla del espacio o método de los dos segundos?", options: ["a. Apoyándonos en un punto de referencia calcular un tiempo mínimo de dos segundos entre los dos autos.", "b. Contar dos segundos por cada vehículo que circula cercano al nuestro.", "c. Aplicar un espacio delante de nuestro vehículo que podamos observar las llantas."], correct: 0 },
+        { question: "12. ¿Cómo evitar el choque con el vehículo que viene detrás del nuestro?", options: ["a. Guardando las distancia, haciendo las señales y no permitir se acerque mucho.", "b. Siempre le puedo culpar si anda las luces de freno en mal estado.", "c. No distraerme hablando por celular."], correct: 0 },
+        { question: "13. ¿Qué debemos hacer si un auto o moto nos sigue muy de cerca?", options: ["a. Acelerar para alejarnos.", "b. Hacernos a un lado, promoviendo nos aventaje.", "c. Frenar para asustarlo y que guarde distancia."], correct: 1 },
+        { question: "14. ¿Cuáles son las medidas de seguridad para abordar con seguridad una intersección?", options: ["a. Bajar la velocidad, señalizar con tiempo si va a girar.", "b. Ubicar el carril según el giro y la vía, observar y atender la señal que regula.", "c. No confiar en la preferencia, Fijarse en la circulación y pasar rápido.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "15. ¿Cuáles son las causas que ocasión accidentes en una intersección?", options: ["a. Desatender el alto, querer cruzar en amarillo.", "b. Giros indebidos, invasión de carril, imprudencia peatonal, interceptar el paso.", "c. Cambios de carril y adelantamientos en intersecciones.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "16. ¿Cuáles son las reglas básicas para realizar giros a la derecha con alto?", options: ["a. Pongo la señal, observo y ejecuto.", "b. Señalizo, tomo mi carril con tiempo, atiendo la señal que regula, observo el área de la intersección y ejecuto.", "c. Pongo la señal, me ubico para doblar y doblo hacia donde haya espacio."], correct: 1 },
+        { question: "17. ¿Qué carril debo usar si voy a girar a la izquierda desde una calle de dos carriles en el mismo sentido de circulación?", options: ["a. El carril derecho o el carril izquierdo da lo mismo.", "b. Debo ubicar el carril izquierdo con anticipación y desde allí realizar la maniobra.", "c. No debo seguir ninguna regla solo debo fijarme y ejecutar el giro."], correct: 1 },
+        { question: "18. ¿Hacia qué carril debo dirigirme en un giro a la izquierda si la vía a la que me dirijo tiene dos o más carriles en el mismo sentido?", options: ["a. Hacia el carril izquierdo siempre.", "b. Hacia el carril del centro.", "c. Hacia el carril derecho."], correct: 0 },
+        { question: "19. ¿Por qué el choque de frente es el más destructivo?", options: ["a. Porque los conductores no miden las consecuencias.", "b. Porque las fuerzas de ambos vehículos se encuentran y se convierten en fuerzas destructivas de A hacia B y viceversa.", "c. Porque generalmente uno de los vehículos es el que invade carril."], correct: 1 },
+        { question: "20. ¿Cuáles es la causa por las que produce un choque frontal?", options: ["a. Siempre sucede cuando el espacio es estrecho.", "b. La inestabilidad de las llantas al ir a velocidad alta.", "c. La invasión del carril contrario, por cualquier causa que originó la invasión de carril."], correct: 2 },
+        { question: "21. ¿Qué causales pueden llevar a un conductor invadir el carril contrario?", options: ["a. Ebriedad, somnolencia, aventajar sin visibilidad, estallido de llanta.", "b. Abordar mal una curva, adelantamientos prohibidos, defectuosos, o sin visibilidad, etc.", "c. Comportamientos temerarios, falta de control emocional.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "22. ¿Cuáles son los pasos básicos para abordar con un vehículo, una curva a la derecha asfaltada?", options: ["a. Todas las curvas se abordan a baja velocidad y con cautela.", "b. Bajar la velocidad, colocarse cerca del borde derecho, al salir acelerar para estabilizar.", "c. Bajar la velocidad, ubicarse al centro de la carretera y salir al centro del carril y acelerando."], correct: 1 },
+        { question: "23. ¿Cuáles son los pasos básicos para abordar una curva a la derecha que no es pavimentada?", options: ["a. Todas las curvas se abordan a baja velocidad y con cautela.", "b. Bajar la velocidad, colocarse cerca del borde derecho, al romper el arco acelerar para estabilizar.", "c. Bajar la velocidad, ubicarse al centro de la carretera y salir hacia el centro del carril y acelerando."], correct: 2 },
+        { question: "24. ¿Cuáles son los pasos básicos para abordar una curva a la izquierda que esta pavimentada?", options: ["a. Todas las curvas se abordan a baja velocidad y con cautela.", "b. Bajar la velocidad, colocarse al centro del carril, al romper el arco acelerar para estabilizar.", "c. Bajar la velocidad, ubicarse al centro de la carretera y romper hacia el centro del carril para salir acelerando."], correct: 1 },
+        { question: "25. ¿Cuáles son los pasos básicos para abordar una curva a la izquierda que esta no es pavimentada?", options: ["a. Todas las curvas se abordan a baja velocidad y con cautela.", "b. Bajar la velocidad, parte derecha del carril, buscar el centro del carril y estabilizar al salir de la curva.", "c. Bajar la velocidad, ubicarse al centro de la vía y buscar el centro del carril para salir acelerando."], correct: 1 },
+        { question: "26. ¿Cuáles son los errores más frecuentes al adelantar?", options: ["a. Salir muy de cerca del auto que deseamos adelantar, evita una buena visibilidad o regresar en caso necesario.", "b. No tomar en cuenta la potencia de nuestro vehículo en relación al que vamos adelantar.", "c. No considerar las prohibiciones por velocidad, empalmes, visibilidad, puentes, etc.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "27. ¿Qué debemos hacer cuando nos adelantan?", options: ["a. Bajar la velocidad, cargarnos a la derecha y facilitar la maniobra al que adelanta.", "b. Acelerar para evitar nos rebasen porque es peligroso.", "c. Nada, cada quien sabe los riesgos que asume al manejar."], correct: 0 },
+        { question: "28. ¿Qué debo suponer cuando en sentido contrario circula un equipo agrícola o un vehículo lento?", options: ["a. Detrás de él vienen más vehículos similares a él y será una caravana.", "b. Detrás de él, vendrá seguramente algún vehículo mas rápido y conductor impaciente y va aventajar.", "c. Nada, en las carreteras siempre hay espacio y no pasa nada con los tractores."], correct: 1 },
+        { question: "29. ¿Por qué el peatón es más susceptible de sufrir un accidente grave?", options: ["a. Por la baja percepción de riesgo de conductores y peatones.", "b. Porque no todos los peatones conocen la ley y no se multan.", "c. Por indisciplinados, impredecibles, imprudentes y frágiles al ser golpeados.", "d. Todas las anteriores.", "e. Ninguna de los anteriores."], correct: 3 },
+        { question: "30. ¿Cuáles de estas situaciones de riesgo usted identifica como situaciones de accidentes con peatones?", options: ["a. Usted se acerca a la parada del autobús en el carril contrario o detrás del mismo.", "b. Fila de autos estacionados en zona comercial.", "c. Peatón caminando de espaldas al trafico ya sea en carretera o en ciudad.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "31. ¿Cuáles de estas situaciones de riesgo usted identifica como situaciones de accidentes con peatones?", options: ["a. Peatón detenido sobre la doble línea amarilla.", "b. Peatón caminando sobre la acera de frente al trafico.", "c. Peatón esperando en el semáforo peatonal."], correct: 0 },
+        { question: "32. ¿Cuáles son las reglas básicas que debe aplicar en una rotonda?", options: ["a. Guiarse por las manobras de otros conductores experimentados.", "b. Ser audaz para ingresar rápido y cuando está adentro ya lleva la preferencia.", "c. Anticipar el carril según su destino, ceder el paso a los que ya están adentro, respetar las reglas para intersecciones."], correct: 2 },
+        { question: "33. ¿Cuál es la función del carril de la derecha en una rotonda que tiene tres carriles de ingreso, dos de circulación interna y dos de salida?", options: ["a. Permite doblar hacia la derecha y continuar de frente.", "b. Solamente doblar a la derecha.", "c. Solamente continuar de frente."], correct: 0 },
+        { question: "34. ¿Cuál es la función del carril del centro en una rotonda que tiene tres carriles de ingreso, dos de circulación interna y dos de salida?", options: ["a. Solamente doblar a la derecha.", "b. Solamente doblar a la izquierda o retornar.", "c. Solamente pasar de frente por la parte externa de la rotonda."], correct: 2 },
+        { question: "35. ¿Cuál es la función del carril izquierdo en una rotonda que tiene tres carriles de ingreso, dos de circulación interna y dos de salida?", options: ["a. Solamente para girar a la izquierda.", "b. Solamente para retornar, girar a la izquierda o pasar de frente.", "c. Solamente para retornar."], correct: 1 },
+        { question: "36. ¿A qué velocidad se debe manejar en la noche?", options: ["a. A la velocidad que las luces le permiten ver y en ese espacio que detecta se pueda detener.", "b. A la velocidad que las señales de tránsito le permitan.", "c. A un treinta por ciento menos que la velocidad diurna."], correct: 0 },
+        { question: "37. ¿Qué debo hacer en una carretera de noche si encuentro un auto en sentido contrario con luces altas?", options: ["a. Pedirle el cambio de luces y si no accede dejarle las luces altas.", "b. Hacer el cambio de luces y continuar en mi carril.", "c. Observar mi carril con la ayuda de las luces de él, bajar la velocidad y luces, mirar a la línea de borde."], correct: 2 },
+        { question: "38. ¿Por qué se debe ser cauteloso al aventajar un vehículo articulado en la carretera cuando es de noche?", options: ["a. Porque no me dejara adelantarlo, a ellos les da pena ser adelantados.", "b. Mis luces se le reflejan en su retrovisor externo y eso le afecta y mi visibilidad delantera es errática.", "c. Porque de noche los furgones caminan más rápido."], correct: 1 },
+        { question: "39. ¿Qué precauciones debo tomar al adelantar una motocicleta?", options: ["a. Que mi velocidad sea superior a la de la motocicleta.", "b. Las mismas que aplico cuando aventajo un vehículo de cuatro ruedas.", "c. Ninguna las motos en la carretera siempre se apartan."], correct: 1 },
+        { question: "40. ¿Qué es conductor desde el concepto de manejo defensivo?", options: ["a. Persona con la capacidad guiar un vehículo, sin ocasionar; infracciones, accidentes, descortesías, maltrato al vehículo o a los otros usuarios.", "b. Persona natural autorizada mediante licencia a la conducción de vehículos según la categoría autorizada.", "c. Persona que dice que nunca ha tenido un accidente a pesar de haber manejado tomado."], correct: 0 },
+        { question: "41. ¿Qué efectos tiene la ingesta de alcohol en la persona, que le impiden conducir un vehículo?", options: ["a. Desinhibe la personalidad y le facilita el dominio.", "b. La mayoría de las personas con experiencia toman y manejan y no les pasa nada.", "c. Falsa sensación de confianza, visión y audición defectuosa, pérdida del sentido, error al juzgar las distancias, velocidades, etc."], correct: 2 },
+        { question: "42. ¿Qué se considera como situación adversa al conducir?", options: ["a. Lluvia, iluminación, neblina.", "b. Trafico excesivo, condiciones extremas de la vía.", "c. Condiciones físicas o sicológicas de la persona.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "43. ¿Por qué existe la siguiente infracción: Arto. 26, No. 24.-Conducir utilizando manualmente teléfonos móviles, o cualquier otro aparato... C$ 250.00?", options: ["a. Porque las autoridades son anticuadas, los jóvenes podemos hablar por teléfono y conducir.", "b. El celular en la actualidad es el principal elemento de distracción en la conducción.", "c. Si se usa “el manos libres” no es peligroso y se pueden hacer ambas cosas."], correct: 1 },
+        { question: "44. ¿Por qué se dice que la velocidad es uno de los principales factores de riesgo en la conducción?", options: ["a. Porque los límites permitidos están desactualizados de acuerdo a los autos de hoy.", "b. A mayor velocidad, más distancia de frenado, mayor será el impacto, menos capacidad de respuesta.", "c. Porque los automóviles son cada vez as rápidos pero las población no lo entiende."], correct: 1 },
+        { question: "45. ¿Sabe usted qué hacer si se le estalla una llanta a alta velocidad?", options: ["a. Trabaje con el timón de acuerdo a la situación (llanta trasera o llanta delantera).", "b. Libera el pedal de aceleración, Pasa a una marcha más baja,", "c. Inicie a frenar gradualmente hasta detenerse, si es necesario salga de la vía.", "d. Todas anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+
+        // ==================== SEÑALES DE TRÁNSITO (60 preguntas) ====================
+        { question: "1. ¿Qué indica esta posición del agente?", image: "Imagen/1.jpg", options: ["a. Alto, detenga la marcha", "b. Continúe, siga la marcha", "c. Pare al borde"], correct: 0 },
+        { image: "Imagen/2.jpg", question: "2. ¿Qué indica esta posición del agente?", options: ["a. Alto, detenga la marcha.", "b. Continúe, siga a marcha.", "c. Pare al borde."], correct: 1 },
+        { image: "Imagen/3.jpg", question: "3. ¿Qué indica esta posición del agente?", options: ["a. Alto, detenga la marcha.", "b. Continúe, siga a marcha.", "c. Pare al borde."], correct: 2 },
+        { image: "Imagen/38.jpg", question: "4. ¿En qué lugares tengo permitido circular a esta velocidad?", options: ["a. Calles y avenidas.", "b. Caminos y carreteras.", "c. Zonas escolares y pistas."], correct: 0 },
+        { image: "Imagen/5.jpg", question: "5. ¿En cuáles de estos lugares se establece esta prohibición?", options: ["a. Cuestas, puentes y curvas.", "b. Bulevares, pistas, avenidas.", "c. Carreteras de cuatro carriles."], correct: 0 },
+        { image: "Imagen/6.jpg", question: "6. ¿En cuáles de estos lugares se establece la prohibición de estacionar?", options: ["a. En estacionamientos de discapacitados.", "b. Entradas de clínicas, frente a garajes e hidrates.", "c. En rotondas, sobre aceras y paradas de buses.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { image: "Imagen/7.jpg", question: "7. ¿Qué tipo de señal es la se muestra?", options: ["a. Reglamentaria vertical.", "b. Preventiva vertical.", "c. Informativa horizontal."], correct: 1 },
+        { image: "Imagen/8.jpg", question: "8. ¿Cuál es el significado correcto de esta señal?", options: ["a. Zona escolar.", "b. Peatones en la vía.", "c. Zona comercial."], correct: 1 },
+        { image: "Imagen/9.jpg", question: "9. ¿Qué debe hacer el conductor ante la presencia de esta señal?", options: ["a. Reducir la velocidad y pitar.", "b. Reducir la velocidad y observar la presencia de semovientes.", "c. Nada si no hay semovientes."], correct: 1 },
+        { image: "Imagen/10.jpg", question: "10. ¿Qué indica esta señal ensamblada junto al alto?", options: ["a. Que la vía adyacente es de un solo sentido.", "b. Que la vía adyacente es de doble sentido.", "c. Que no puedo doblar en ningún sentido."], correct: 1 },
+        { image: "Imagen/11.jpg", question: "11. ¿Según la imagen, este conductor que indica?", options: ["a. Se dispone a salir de la vía.", "b. Va a gira ala derecha.", "c. Va a girar a la izquierda."], correct: 2 },
+        { image: "Imagen/12.jpg", question: "12. ¿Según la imagen, este conductor que indica?", options: ["a. Se dispone a adelantar.", "b. Va a girar hacia la derecha.", "c. Va a girar hacia la izquierda."], correct: 1 },
+        { image: "Imagen/13.jpg", question: "13. Esta señal que se muestra, indica:", options: ["a) Se permite el giro a la izquierda.", "b) Me aproximo a una curva a la derecha.", "c) Todo giro derecho, está prohibido.", "d) Ninguna de las anteriores.", "e) Todas las anteriores."], correct: 3 },
+        { image: "Imagen/14.jpg", question: "14. Esta señal preventiva que se muestra, indica:", options: ["a) Me aproximo a un tope.", "b) Me aproximo a una curva a la derecha.", "c) Todo giro derecho, está prohibido."], correct: 1 },
+        { image: "Imagen/15.jpg", question: "15. ¿Cómo se define esta señal que se muestra?", options: ["a) Dispositivo luminosos que regula la circulación vial.", "b) Me aproximo a un semáforo peatonal.", "c) Cualquier giro, está prohibido."], correct: 0 },
+        { image: "Imagen/16.jpg", question: "16. ¿Qué indica esta señal reglamentaria?", options: ["a) Cualquier giro de retorno es legal.", "b) No podía bajo ninguna circunstancia hacer giro en “U”.", "c) La señal indica que si se puede girar en “U”."], correct: 1 },
+        { image: "Imagen/13.jpg", question: "17. Esta señal que se le muestra, indica:", options: ["a) Me aproximo a un giro a la derecha.", "b) Me aproximo a una curva a la izquierda.", "c) Todo giro izquierdo está prohibido."], correct: 2 },
+        { image: "Imagen/18.jpg", question: "18. ¿Qué tipo de vehículo representa la imagen?", options: ["a) Un vehículo de régimen preferente.", "b) Un vehículo de circulación normal.", "c) Un vehículo que no es de ningún régimen."], correct: 0 },
+        { image: "Imagen/19.jpg", question: "19. Esta señal reglamentaria que se le muestra, indica:", options: ["a) Use la bocina.", "b) Use luces bajas.", "c) Zona de silencio."], correct: 2 },
+        { image: "Imagen/20.jpg", question: "20. Esta señal que se le muestra, indica:", options: ["a) Prohibido girar izquierdo.", "b) Me aproximo a una curva a la izquierda.", "c) Todo giro derecho, está prohibido."], correct: 2 },
+        { image: "Imagen/21.jpg", question: "21. ¿Qué indica esta señal que le muestra?", options: ["a) Se trata de una vía de doble sentido.", "b) Me aproximo a un paso peatonal.", "c) Me aproximo a una calle transitada."], correct: 0 },
+        { image: "Imagen/22.jpg", question: "22. ¿Qué maniobra permite esta señal que se muestra?", options: ["a. Siga de frente.", "b. No hay paso.", "c. Una sola vía."], correct: 0 },
+        { image: "Imagen/7.jpg", question: "23. ¿Qué significado representa esta señal?", options: ["a) Cuidado, poblado próximo.", "b) Zona escolar.", "c) Todo giro izquierdo, está permitido."], correct: 1 },
+        { image: "Imagen/24.jpg", question: "24. ¿Qué significan estas líneas que se muestran?", options: ["a) Vía de doble sentido.", "b) Se puede aventajar.", "c) Vía es de un solo sentido."], correct: 0 },
+        { image: "Imagen/25.jpg", question: "25. Esta señal que se muestra, indica:", options: ["a) Debo detenerme y ceder el paso al que circula en vía preferencial.", "b) Debo pasar con cuidado sonando el pito para advertir.", "c) Solo debo bajar velocidad y continuar siempre."], correct: 0 },
+        { image: "Imagen/26.jpg", question: "26. Esta señal que se muestra, indica:", options: ["a) Vía de doble sentido.", "b) El que circula en la banda izquierda puede aventajar.", "c) El que circula en la banda derecha no puede aventajar.", "d) Todas las anteriores.", "e) Ninguna de las anteriores."], correct: 3 },
+        { image: "Imagen/24.jpg", question: "27. Esta señal que se muestra, indica:", options: ["a) Vía de doble sentido y No puedo aventajar.", "b) Vía de un solo sentido.", "c) Si se puede aventajar."], correct: 0 },
+        { image: "Imagen/28.jpg", question: "28. Esta señal que se muestra, indica:", options: ["a) Vía de doble sentido y puede aventajar con precaución.", "b) No Puedo aventajar.", "c) Todo giro izquierdo, está permitido."], correct: 0 },
+        { image: "Imagen/29.jpg", question: "29. Estas señales que se muestran, indican:", options: ["a) Carril de centro para aventajar.", "b) Carril izquierdo, siga de frente.", "c) Carril derecho, solo puede girar derecho.", "d) Todas las anteriores.", "e) Ninguna de las anteriores."], correct: 4 },
+        { image: "Imagen/29.jpg", question: "30. ¿Qué indican las flechas direccionales?", options: ["a) Que se permite la maniobra que el símbolo indica.", "b) Líneas que canalizan el trafico.", "c) Que no se puede girar a la derecha."], correct: 0 },
+        { image: "Imagen/31.jpg", question: "31. ¿Qué indica este señal preventiva?", options: ["a) Vía de doble sentido y puedo aventajar.", "b) Curva y contra curva.", "c) Todo giro izquierdo, está permitido."], correct: 1 },
+        { image: "Imagen/32.jpg", question: "32. Que indican estas marcas horizontales, que se muestran:", options: ["a) Peatones tienen preferencia.", "b) Zona de seguridad peatonal.", "c) Obligado a detenerme.", "d) Todas las anteriores.", "e) Ninguna de las anteriores."], correct: 3 },
+        { image: "Imagen/33.jpg", question: "33. ¿Qué indica para los conductores la señal de tránsito que a continuación se presenta en la figura?", options: ["a) Curva a la izquierda.", "b) Una vía de tres carriles.", "c) Puede continuar y girar desde ese carril."], correct: 2 },
+        { image: "Imagen/34.jpg", question: "34. Que indica para los conductores la señal de tránsito que a continuación se presenta en la figura.", options: ["a) Curva pronunciada hacia la derecha.", "b) Rotonda próxima.", "c) Ingreso controlado."], correct: 0 },
+        { image: "Imagen/35.png", question: "35. ¿Qué indica para Ud. la señal de tránsito que a continuación se presenta en la figura?", options: ["a) Curva a la derecha.", "b) Giro obligatorio a la derecha.", "c) Pendiente pronunciada a la derecha."], correct: 0 },
+        { image: "Imagen/36.jpg", question: "36. ¿Qué mensaje es el de la señal de tránsito preventiva que a continuación se presenta en la figura?", options: ["a) Curva a la derecha.", "b) Rotonda próxima.", "c) Pendiente pronunciada a la derecha."], correct: 1 },
+        { image: "Imagen/42-1.jpg", question: "37. ¿Qué debo entender ante esta señal vertical?", options: ["a) Puente angosto.", "b) Poblado a la orilla.", "c) Reducción de carril."], correct: 2 },
+        { image: "Imagen/38.jpg", question: "38. ¿Que indica para los conductores la señal de tránsito que a continuación se presenta en la figura?", options: ["a. Está prohibido conducir un vehículo a una velocidad mayor de 45 Km/h.", "b. La limitación de velocidad está destinada sólo a vehículos públicos.", "c. La limitación de velocidad está destinada sólo a vehículos de dos ruedas y carretilla de mano."], correct: 0 },
+        { image: "Imagen/39.jpg", question: "39. ¿Cuál de la maniobra es la correcta al observar la señal?", options: ["a) Seguir la marcha sin parar si no viene otro vehículo.", "b) Detenerse.", "c) Solamente observar a ambos lados izquierda derecha y seguir la marcha."], correct: 1 },
+        { image: "Imagen/40.jpg", question: "40. ¿Cuál es la función de la señal vertical que a continuación se presenta en la figura?", options: ["a) Indica a los conductores la obligación de Detenerse.", "b) Se puede bajar velocidad y continuar.", "c) Puedo seguir la marcha con seguridad sin parar."], correct: 0 },
+        { image: "Imagen/32.jpg", question: "41. ¿En qué lugar debo parar según la gráfica que se muestra?", options: ["a) Antes del paso peatonal.", "b) En motocicleta sobre la señal de tránsito.", "c) Por lo menos 10 metros antes del cruce."], correct: 0 },
+        { question: "42. ¿Cuál de estas señales de tránsito tiene por objeto advertir a los usuarios trabajo en la vía?", isImageOptions: true, options: [{ img: "Imagen/42-1.jpg", label: "1" }, { img: "Imagen/42-2.jpg", label: "2" }, { img: "Imagen/42-3.jpg", label: "3" }], correct: 1 },
+        { question: "43 ¿Cuál de estas señales, tiene por objeto notificar a conductores, las limitaciones y restricciones?", isImageOptions: true, options: [{ img: "Imagen/7.jpg", label: "1" }, { img: "Imagen/5.jpg", label: "2" }, { img: "Imagen/43-3.jpg", label: "3" }], correct: 1 },
+        { question: "44 ¿Cuáles de las siguientes señales es informativa?", isImageOptions: true, options: [{ img: "Imagen/25.jpg", label: "1" }, { img: "Imagen/44-2.jpg", label: "2" }, { img: "Imagen/44-3.jpg", label: "3" }], correct: 2 },
+        { question: "45. Seleccione cuál de las señales de tránsito advierte antes de un cruce en T.", isImageOptions: true, options: [{ img: "Imagen/45-1.jpg", label: "uno" }, { img: "Imagen/45-2.jpg", label: "dos" }, { img: "Imagen/45-3.png", label: "tres" }], correct: 0 },
+        { question: "46- En cuál de las siguientes figuras puedo adelantar con precaución y tomando en cuenta las técnicas para un aventajamiento seguro? ", isImageOptions: true, options: [{ img: "Imagen/46-1.png", label: "Figura 1" }, { img: "Imagen/46-2.png", label: "Figura 2" }, { img: "Imagen/46-3.png", label: "Figura 3" }], correct: 1 },
+        { question: "47. ¿Seleccione cuál de las señales de tránsito, marcada en la vía señala un paso peatonal? ", isImageOptions: true, options: [{ img: "Imagen/8.jpg", label: "Figura 1" }, { img: "Imagen/47-2.png", label: "Figura 2" }, { img: "Imagen/47-3.png", label: "Figura 3" }], correct: 0 },
+        { question: "48 ¿En cuáles de las siguientes figuras no puedo adelantar en ninguno de los dos sentidos? ", isImageOptions: true, options: [{ img: "Imagen/46-1.png", label: "Figura 1" }, { img: "Imagen/46-2.png", label: "Figura 2" }, { img: "Imagen/46-3.png", label: "Figura 3" }], correct: 0 },
+        { question: "49. ¿Cuál es la diferencia entre la línea amarilla discontinua y línea blanca discontinua?", options: ["a) En ambas se puede aventajar.", "b) Ambas indican que se tratan de vías de doble sentido.", "c) El color amarillo indica doble sentido de circulación y el color blanco un solo sentido."], correct: 2 },
+        { question: "50. La línea continua de color blanco, me indica que:", options: ["a) La calle es de doble vía.", "b) No debo hacer cambio de carril, es de una sola vía.", "c) Puedo hacer cambio de carril."], correct: 1 },
+        { question: "51. El “alto” es una señal que se clasifica como:", options: ["a. Preventiva.", "b. Reglamentaria o Restrictivas.", "c. Informativa."], correct: 1 },
+        { question: "52. El semáforo es una señal que se clasifica como:", options: ["a. Preventiva.", "b. Lumínica que regula la circulación vial.", "c. Informativa."], correct: 1 },
+        { question: "53. ¿Qué es Regulación a brazos?", options: ["a) Movimientos coordinados y coherentes que realiza el agente de Tránsito sobre la vía, para el desplazamiento de los vehículos y el ordenamiento peatonal.", "b) Las señales de brazos que realiza el conductor.", "c) Señales que debemos ejecutar cuando tenemos desperfecto en luces direccionales."], correct: 0 },
+        { question: "54. ¿Qué se entiende por señales informativas?", options: ["a. Son aquellas que tienen por objeto identificar las vías y lugares por donde se va circulando, así como guiar a los conductores y peatones de manera correcta y segura.", "b. Las que anuncian las vueltas de la carretera.", "c. Las que se colocan en las esquinas."], correct: 0 },
+        { question: "55. ¿Cuáles son las Señales verticales?", options: ["a. Están pintadas en la vía.", "b. Los semáforos que regulan la circulación vial.", "c. Son aquellas que contienen símbolos ubicados en parales y que se ubican a la orilla de las vías, a fin de regular e informar y prevenir la circulación."], correct: 2 },
+        { question: "56. ¿Cuáles son las señales horizontales?", options: ["a. Son marcas y símbolos pintados en el pavimento, con fines de regulación e informar el tránsito.", "b. Son aquellas que contienen símbolos ubicados en parales y que la finalidad de regular e informar sobre el tránsito.", "c. Los semáforos que regulan la circulación vial."], correct: 0 },
+        { question: "57. En una rotonda de tres carriles de entrada, usted circula en el carril del centro, ¿Cuál de las siguientes maniobras es permitida?", options: ["a. Girar a la izquierda.", "b. Seguir de frente.", "c. Girar a la derecha."], correct: 1 },
+        { question: "58. En una rotonda de tres carriles de entrada, usted circula en el carril izquierdo, ¿Cuál de las siguientes maniobras es permitida?", options: ["a) Girar a la derecha.", "b) Seguir de frente.", "c) Retornar."], correct: 2 },
+        { question: "59. ¿El semáforo amarillo intermitente permanente, qué indica al conductor?", options: ["a. Siempre tengo la preferencia con la luz amarilla.", "b. Preferencia de paso y bajar la velocidad cuando la luz roja es intermitente.", "c. Reducir la velocidad e incluso parar si es necesario, debo observar los otros sentidos de circulación."], correct: 2 },
+        { question: "60. ¿Cuál es la función de las señales preventivas?", options: ["a) Nos advierten de peligros en la vía y la naturaleza de ese peligro.", "b) Nos suministran valiosa información sobre la proximidad de gasolineras, hospitales y otros.", "c) Nos suministran información sobre la proximidad de estacionamientos, áreas de restaurantes u otros."], correct: 0 },
+
+        // ==================== CATEGORÍAS 1 y 2 (44 preguntas) ====================
+        { question: "1. ¿Cuáles de estos elementos de seguridad activa son exigidos en la motocicleta?", options: ["a. Sistema de freno, llantas, espejos, dirección y suspensión.", "b. Luces, tricos, enfriamiento.", "c. Triángulos y extinguidor."], correct: 0 },
+        { question: "2. ¿Qué revisa un buen conductor de una motocicleta diariamente?", options: ["a. Ajuste de espejos retrovisores, fugas de aceite o gasolina, cadena y estado del sprocker.", "b. Estado de las llantas, freno delantero y trasero, presión de aire.", "c. Frenos, luces delanteras altas y bajas, pide vías, luces laterales.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "3. ¿De qué forma se realiza un viaje seguro en una motocicleta?", options: ["a. Realizando un chequeo minucioso antes del viaje a su vehículo.", "b. Acatando las leyes y normas de tránsito respetando la velocidad.", "c. Planificando su ruta de antemano, evitando las maniobras imprudentes.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "4. ¿Cuál es la distancia de seguridad que usted debe llevar para evitar colisionar con un vehículo que circula adelante?", options: ["a. Aplica la regla o método de dos segundos.", "b. 5 metros por cada diez kilómetros por hora.", "c. 10 metros por cada diez kilómetros por hora."], correct: 0 },
+        { question: "5. ¿Qué considera usted que es el punto ciego?", options: ["a. Los espacios no cubiertos por los espejos retrovisores.", "b. Vehículos que circulan al lado.", "c. Al vehículo que nosotros dejamos de ver por la distancia."], correct: 0 },
+        { question: "6. ¿Qué debe hacer cuando es deslumbrado por luces altas de otro vehículo en sentido contrario?", options: ["a. Continuar la marcha.", "b. Reducir la velocidad y ver la línea blanca de borde, detenerse a la orilla mientras recupera la visión.", "c. Aumentar la velocidad para salir rápido de la situación."], correct: 1 },
+        { question: "7. ¿Qué debe hacer si va conduciendo en moto y su celular repica?", options: ["a. Detener la marcha, orillarse a contestar y terminada la llamada continuar su circulación.", "b. Contestar con los auriculares instalados al teléfono y continuar circulando.", "c. Contestar con una mano y bajar la velocidad."], correct: 0 },
+        { question: "8. ¿Debe usted soltar el manubrio a una mano cuando conduce una motocicleta?", options: ["a. Es correcto cuando la vía está despejada.", "b. Va depender de mis destrezas.", "c. No debo hacerlo, porque puedo perder el control."], correct: 2 },
+        { question: "9. ¿Cómo debe hacer uso de los frenos para evitar caerse, cuando conduce a alta velocidad en la moto?", options: ["a. Uso el freno delantero suavemente e inmediatamente uso el freno trasero gradualmente.", "b. Frenar a tope con los dos frenos al mismo tiempo para detenerme.", "c. Frenar solo con el freno trasero para no caerme."], correct: 0 },
+        { question: "10. ¿Cómo garantizo ver y ser visto cuando conduces la motocicleta?", options: ["a. Circulando por mi derecha.", "b. Hago uso de la bocina y circulo con luz baja encendida.", "c. Circulando cercano a la línea blanca del centro."], correct: 1 },
+        { question: "11. ¿Qué elementos principales incluyen el estado mecánico de la motocicleta?", options: ["a. Cables, manecillas, espejos, cadena, barras y manubrio, amortiguadores.", "b. Luces, cadena, tensión de los rayos, llantas en buen estado.", "c. Frenos delanteros y traseros, descansos de los pies y apoyos de la moto.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "12. ¿Cuáles de estos elementos son indispensables para el motorizado?", options: ["a. Botas, guantes, pantalón grueso, casco con visera.", "b. Rodilleras, manos libres, bocina.", "c. Mochila, mangas para el sol."], correct: 0 },
+        { question: "13. ¿Cuál debe ser la postura del cuerpo al conducir la moto?", options: ["a. No hay una postura determinada, que me sienta bien es todo.", "b. Basta que alcance los pedales y mandos.", "c. Cuerpo relajado, manos y brazos al alcance de las manecillas, pies bien colocados en los estribos."], correct: 2 },
+        { question: "14. ¿Cuál es el método para tomar una curva hacia la izquierda en motocicleta?", options: ["a. Hacerse al centro de la carretera, entrar al centro del carril y acelerar.", "b. Bajar velocidad, cargarse hacia la derecha, ver al centro del carril y acelerar al abandonar la curva.", "c. Mantenerse todo el tiempo pegado a la derecha de la curva."], correct: 1 },
+        { question: "15. ¿Cuál de los dos ocupantes de la motocicleta va menos expuesto?", options: ["a. Ambos están igual de expuestos por eso deben de usar los mismos dispositivos de seguridad.", "b. El pasajero porque el conductor se puede aferrar al manubrio de la moto.", "c. Solamente los niños muy pequeños están expuestos."], correct: 0 },
+        { question: "16. ¿Cuántos pasajeros están permitidos en una motocicleta?", options: ["a. Solamente uno.", "b. Solamente uno y debe ser mayor de 8 años.", "c. Pueden ir dos pasajeros, siempre que el otro sea un niño."], correct: 1 },
+        { question: "17. ¿Qué se debe hacer cuando conducimos motos en superficies mojadas o húmedas?", options: ["a. Reducir la velocidad, aplicar los cambios intermedios y si toca frenar hacerlo muy suavemente.", "b. Frenar solamente con el freno trasero y con cambios bajos.", "c. Va depender de las llantas ya que siempre dependerá de los frenos."], correct: 0 },
+        { question: "18. ¿Qué medidas de seguridad debo adoptar para conducir de noche en motocicleta?", options: ["a. Asegurarme que anda en buen estado la luz alta.", "b. Sistema de luces completo, ropa clara y circular a velocidades moderadas.", "c. Usar siempre solamente el carril derecho para que me vean."], correct: 1 },
+        { question: "19. ¿Por qué no es seguro que el casco de seguridad no tenga sujetador de barbilla?", options: ["a. El viento y la velocidad me lo puede quitar de improvisto.", "b. Porque en un impacto el casco de seguridad se cae y quedo expuesto a lesiones.", "c. Porque el agente está autorizado a multarme si no lo abrocho."], correct: 1 },
+        { question: "20. ¿Por dónde debe circular siempre la motocicleta?", options: ["a. Por la banda derecha y al centro del carril.", "b. Es seguro en cualquier carril.", "c. En medio de los carriles para avanzar más rápido."], correct: 0 },
+        { question: "21. ¿Por dónde debe aventajar el conductor de una motocicleta?", options: ["a. Solamente por el carril derecho.", "b. Por el carril izquierdo.", "c. En el arcén de la carretera."], correct: 1 },
+        { question: "22. ¿Qué dispositivo de seguridad exige la ley al conductor y acompañante de una motocicleta?", options: ["a. Casco en su cabeza abrochado él y su acompañante.", "b. Solo debe usarlo él y no su pasajero.", "c. Cinturón de seguridad para ambos."], correct: 0 },
+        { question: "23. ¿Qué reglas básicas de convivencia debe cumplir el motorizado por seguridad de él y tranquilidad de su familia?", options: ["a. Respetar las señales de tránsito, no conducir en embriaguez, ni en exceso de velocidad.", "b. Manejar con cortesía, no invadir carril, evitar las maniobras imprudentes.", "c. Manejar con responsabilidad, llevar solamente un pasajero.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "24. ¿Qué método defensivo debe aplicar el conductor de una motocicleta para evitar los accidentes de tránsito?", options: ["a. Reconocer el peligro, entender la defensa y actuar a tiempo.", "b. Aplicar sus habilidades de motorizado y chequear su vehículo.", "c. Ser responsable y cortés."], correct: 0 },
+        { question: "25. ¿En qué lugares la ley prohíbe adelantar y el motociclista debe cumplir?", options: ["a. En curvas, en puentes, en pendientes y en rotondas.", "b. En intersecciones y líneas continuas.", "c. Donde las señales de tránsito lo indiquen.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "26. ¿En qué maniobra un conductor pierde la preferencia de paso frente al otro conductor?", options: ["a. Cuando gire a la derecha.", "b. Cuando gire a la izquierda.", "c. Cuando aventaja por la derecha."], correct: 1 },
+        { question: "27. ¿Cómo sabe un conductor de motocicleta que tiene la preferencia de paso?", options: ["a. Cuando el agente de tránsito y el semáforo lo indique.", "b. Cuando gire a la izquierda.", "c. Cuando aventaja por la derecha."], correct: 0 },
+        { question: "28. ¿Qué debe hacer si está encendida la luz verde y antes de llegar a la intersección se le proyecta la luz amarilla?", options: ["a. Debo acelerar para pasar.", "b. Reducir la velocidad y detenerme para no pasar en luz roja el semáforo.", "c. Pasar con precaución."], correct: 1 },
+        { question: "29. ¿Cuándo es correcto circular entre medio de los vehículos que están detenidos?", options: ["a. Si es correcta para avanzar.", "b. No es correcto hacerlo.", "c. La vía es ancha y me permite hacer la maniobra."], correct: 1 },
+        { question: "30. ¿Qué espacio del carril debe ocupar la motocicleta al circular?", options: ["a. Pegado a la derecha.", "b. Pegado a la izquierda.", "c. Al centro del carril."], correct: 2 },
+        { question: "31. ¿En qué periodo se tienen que pagar las multas impuestas por infracción?", options: ["a. 30 días a partir de la imposición de la multa o 60 días con prórroga.", "b. 45 días.", "c. 90 días."], correct: 0 },
+        { question: "32. ¿A quién le corresponde la prevención de la ocurrencia de los accidentes de tránsito?", options: ["a. La Policía Nacional.", "b. Al Estado de Nicaragua.", "c. Es un problema social y nos corresponde a todos atenderlo.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "33. ¿Cuál es la forma correcta de tomar una curva a la derecha?", options: ["a. Pegarme a la derecha, bajar velocidad y acelerar a la salida de la curva.", "b. Bajar velocidad, cargarme al centro de la vía y romper hacia el centro de la salida de la curva.", "c. Quedarme en el centro del carril todo el tiempo y acelerar a la salida."], correct: 0 },
+        { question: "34. ¿Puede el motorizado conducir una cuadra en sentido contrario?", options: ["a. No, nunca se conduce un automotor contra la vía.", "b. Si, eventualmente se puede.", "c. Solamente en casos de emergencia."], correct: 0 },
+        { question: "35. ¿Qué reglas de giro son especiales para las motos?", options: ["a. Por su maniobrabilidad se le permite girar en U.", "b. Ninguna regla especial, debe seguir las mismas reglas de todos.", "c. Solo en las rotondas se le permite cambiar de carril."], correct: 1 },
+        { question: "36. ¿Qué debe hacer el motorizado en un sitio sin señales?", options: ["a. Lo mismo que la ley señala para los conductores de vehículos de cuatro ruedas.", "b. Aprovechar la destreza y pasar primero.", "c. Esperar a que todos pasen y después tomar el turno."], correct: 0 },
+        { question: "37. ¿Cómo se debe incorporar el motorizado a la circulación?", options: ["a. Debe seguir el paso a paso del artículo 95.", "b. Puede entrar a pesar de que circulen otros vehículos siempre que sea seguro.", "c. Depende de la pericia del motorizado."], correct: 0 },
+        { question: "38. ¿Está permitido a los motociclistas circular en paralelo?", options: ["a. Si, de esa manera el tráfico es más fluido.", "b. No puede, todos los automotores deben circular uno a la vez en el carril.", "c. No puede porque obstruyen la circulación."], correct: 1 },
+        { question: "39. ¿Por qué debe realizar señales manuales el motorizado?", options: ["a. Basta con las luces direccionales de la motocicleta.", "b. De esa forma se garantiza que los otros conductores sepan qué maniobra va a realizar.", "c. Debe hacer las señales de brazo solo cuando alguien viene detrás de él."], correct: 1 },
+        { question: "40. ¿Qué debe hacer el motorizado cuando llueve?", options: ["a. Ponerse la chaqueta, bajar la visera del casco, encender las luces y continuar.", "b. Parar la marcha y buscar un lugar seguro para acampar la lluvia.", "c. Solamente que sea de noche debe detenerse."], correct: 1 },
+        { question: "41. ¿Qué debo hacer al circular en moto para cambiar de carril?", options: ["a. Aprovechar la velocidad y capacidad de maniobra para entrar rápido.", "b. Señalizar, ver por el espejo y entrar rápido.", "c. Señalizar, calcular velocidad y distancia y respetar la prioridad de carril."], correct: 2 },
+        { question: "42. ¿Cómo debe ser la maniobra de aventajar en la motocicleta?", options: ["a. Hay reglas especiales que le permiten hacerlo a su manera.", "b. Siempre que se pueda deberá hacerlo por la derecha, para eso es moto.", "c. Por la izquierda, que no viole la ley o la señal, siguiendo los pasos como cualquier otro vehículo."], correct: 2 },
+        { question: "43. ¿Por qué no se debe adelantar en el mismo carril a otro motociclista?", options: ["a. Está prohibido por la ley, para eso hay una metodología.", "b. Es peligroso porque puede sorprender al otro conductor y ocasionar una colisión.", "c. Es una conducta irresponsable y altamente peligrosa.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "44. ¿Por qué el motorizado no puede adelantar en intersecciones?", options: ["a. Ningún vehículo debe adelantar en intersecciones, la ley lo prohíbe.", "b. Los motorizados pueden por ser más rápidos.", "c. Si la moto ocupa menos espacio no hay problema."], correct: 0 },
+
+        // ==================== CATEGORÍA 3 (41 preguntas) ====================
+        { question: "1. ¿Qué debe hacer usted si su automóvil se desvía hacia un lado cuando frena?", options: ["a. Revisar el sistema de dirección, presión de llantas y darlo alinear.", "b. Bombear el pedal al frenar.", "c. Frenar con más suavidad para evitar que se haga a un lado."], correct: 0 },
+        { question: "2. ¿A qué se debe que su camioneta se desvía hacia un lado cuando usted frena?", options: ["a. Severo desgaste de fricciones.", "b. Desperfecto en el sistema de dirección.", "c. Desgaste de llanta.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "3. ¿Qué cosas debe revisar diario en su vehículo?", options: ["a. Nivel de aceite, nivel líquido de frenos, nivel hidráulico, batería, enfriamiento, correas.", "b. Los vehículos nuevos no se revisan diariamente.", "c. Los pistones, válvulas, líquido de frenos."], correct: 0 },
+        { question: "4. ¿En qué orden se realizan los ajustes previos que debe hacer al subir al vehículo?", options: ["a. Espejos retrovisores, cinturón de seguridad, reposa cabezas, asiento.", "b. Cinturón de seguridad, espejos retrovisores, asiento, reposa cabeza.", "c. Asiento, reposa cabeza, espejos retrovisores, cinturón de seguridad."], correct: 2 },
+        { question: "5. ¿Cuáles son elementos de seguridad activa en la conducción?", options: ["a. Bolsa de aire, cinturón de seguridad, espejos retrovisores, parabrisas.", "b. Llantas en buen estado, parabrisas, sistema de luces.", "c. Un asiento con apoya-cabeza ajustado en forma apropiada."], correct: 1 },
+        { question: "6. ¿Cuáles son los principales indicadores (testigos) a los que debe prestar atención en el tablero del vehículo?", options: ["a. Tacómetro, velocímetro, combustible, temperatura, carga, aceite, frenos.", "b. Aire acondicionado, temperatura, bolsa de aire, batería, odómetro.", "c. Manos libres, temperatura, GPS, control de volumen y frenos, odómetro."], correct: 0 },
+        { question: "7. ¿Cuál es la forma correcta de comprobar que el vehículo se encuentra en neutro o punto muerto?", options: ["a. Halar y empujar la palanca de velocidades hacia atrás y adelante y posicionarla al centro del recorrido.", "b. Halar la palanca de velocidades hacia izquierda y derecha y si recorre libre está en el lugar indicado.", "c. Cualquier forma es igual, la segunda es mejor."], correct: 1 },
+        { question: "8. ¿Cuáles de las siguientes afirmaciones son verdaderas en el uso de los frenos en los vehículos livianos?", options: ["a. Los frenos ABS impiden que las ruedas se bloqueen al frenar y aseguran una frenada más eficiente.", "b. El consumo del líquido de frenos depende de la cantidad e intensidad de las frenadas.", "c. El freno hidráulico bloquea las llantas y permite detenerme en menos espacio."], correct: 0 },
+        { question: "9. ¿En qué circunstancias debe utilizar el freno de mano en un vehículo liviano?", options: ["a. Al estacionarse en pendiente, al estacionarse, al estacionarse en bajada.", "b. Al esperar en un semáforo, cuando fallan los frenos de servicio.", "c. Todas las anteriores."], correct: 0 },
+        { question: "10. ¿En qué lugares es prohibido utilizar la bocina (pito)?", options: ["a. En hospitales, escuelas, iglesias, servicios funerarios.", "b. En zonas comerciales, iglesias, cementerios.", "c. En los desfiles patrios y caminos solitarios."], correct: 0 },
+        { question: "11. ¿Cuáles son las tres funciones básicas del aceite?", options: ["a. Limpia, lubrica y ayuda al enfriamiento.", "b. Solamente lubrica las piezas del motor.", "c. Lubrica y auxilia la combustión."], correct: 0 },
+        { question: "12. ¿Qué es y cuál es la función del cinturón de seguridad?", options: ["a. Un dispositivo de seguridad activa que se usa para evitar multas.", "b. Un elemento de seguridad pasiva que evita que las personas se lesionen en una colisión.", "c. Es un dispositivo de seguridad que se acciona solo cuando se conduce en carreteras."], correct: 1 },
+        { question: "13. ¿Cuál es la función de los espejos retrovisores externos y cómo deben ajustarse?", options: ["a. Mirar cuando se va a cambiar de carril, se deben poner lo más abiertos posible para ver mejor y se observan solo en caso necesario.", "b. Permiten una visión trasera lateral, se ajustan con un punto de referencia del vehículo y se deben revisar al menos cada 30 segundos.", "c. Sirven para observar a los lados y se deben regular cerrados para observar lo más cerca del vehículo."], correct: 1 },
+        { question: "14. ¿Qué espejo retrovisor debo usar primero al cambiar de carril?", options: ["a. Cualquiera, no es importante usar uno u otro.", "b. El interno, es más preciso, los otros son opcionales.", "c. Los externos, proporcionan la presencia más cercana a nuestro vehículo."], correct: 1 },
+        { question: "15. ¿Cuál es la posición de las manos que más se sugiere en el uso del timón?", options: ["a. La posición 10-10 con el método de hale y empuje para evitar cruzar las manos.", "b. La posición 09 y 15 sobre el eje del timón sobre todo si tiene bolsa de aire.", "c. Cada quien lo toma como se siente más cómodo, eso garantiza pericia en el uso del timón."], correct: 0 },
+        { question: "16. ¿Qué debe hacer si estaciona su vehículo en pendiente hacia abajo?", options: ["a. Girar las ruedas delanteras al borde de la acera o cuneta.", "b. Apagar el motor y ubicar el cambio en retroceso.", "c. Dejar puesto el freno de mano o emergencia.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "17. ¿Qué debe hacer si estaciona el vehículo en pendiente hacia arriba?", options: ["a. Girar las ruedas delanteras hacia la izquierda.", "b. Apagar motor y ubicar cambio en primera.", "c. Dejar puesto el freno de mano o emergencia.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "18. ¿A qué se le llama puntos ciegos o puntos muertos en el vehículo?", options: ["a. Son los que genera la velocidad y se refiere a los detalles que se nos escapan.", "b. Son áreas a los lados y atrás del vehículo que no logramos ver con los retrovisores.", "c. Son los defectos que generan los espejos convencionales, por eso se deben usar cámaras de retroceso."], correct: 1 },
+        { question: "19. ¿Cuál es la forma más segura de frenar a altas velocidades?", options: ["a. Siempre para frenar y evitar que el vehículo se apague se debe presionar el clutch y después el freno.", "b. Cuando se va rápido se debe presionar el clutch, bajar un cambio y después presionar el freno.", "c. Aplico el freno suavemente, al percibir reducción de velocidad se presiona el clutch y se aprovecha para bajar un cambio a la vez."], correct: 2 },
+        { question: "20. ¿Qué conductas hacen a un buen conductor de un vehículo liviano?", options: ["a. Conduce con prudencia y hace todo lo posible por evitar accidentes.", "b. Es considerado y amable con los demás conductores y con los peatones.", "c. Respeta la Ley de tránsito, es cortés.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "21. ¿Qué medidas de seguridad se deben adoptar al momento que el vehículo liviano sufre desperfecto mecánico que lo imposibilite sacarlo de la vía?", options: ["a. Activar luces laterales y llamar al mecánico.", "b. Colocar triángulos detrás y delante del vehículo a 10 metros y luces de emergencia.", "c. Activar luces delanteras y esperar el rescate."], correct: 1 },
+        { question: "22. ¿Qué acciones contribuyen a la seguridad vial de un conductor?", options: ["a. Respetar el derecho de pase de los peatones.", "b. Respetar las señales de tránsito.", "c. No conducir utilizando manualmente teléfonos móviles.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "23. ¿Qué medidas de seguridad se deben adoptar al cambiar una llanta?", options: ["a. Motor apagado, vehículo con cambio, freno de mano activado, llantas aseguradas.", "b. Poner la señalización: ciudad 10 mts al lado de la circulación, carretera 30-50 mts.", "c. Trabajar frente a la circulación vehicular.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "24. ¿Qué tipo de zapatos son adecuados para conducir en el uso de los pedales?", options: ["a. Chínelas, sandalias, evitar tacones.", "b. Zapatos de tacones altos, zapatos de vaqueta, tenis.", "c. No existe un zapato específico, todo depende de las habilidades de la persona."], correct: 2 },
+        { question: "25. ¿Qué debería hacer para ayudar a controlar la velocidad de su vehículo cuando desciende una pendiente prolongada?", options: ["a. Sujetar el timón firmemente.", "b. Utilizar freno y cambio bajo.", "c. Seleccionar neutro."], correct: 1 },
+        { question: "26. ¿Qué debería hacer usted cuando las ruedas traseras de su vehículo resbalan hacia la izquierda?", options: ["a. Girar suavemente el timón hacia la izquierda para retomar la dirección.", "b. Usar el embrague y frenar firmemente.", "c. Girar hacia la derecha."], correct: 0 },
+        { question: "27. ¿Qué debería hacer usted para corregir un coletazo de las ruedas traseras?", options: ["a. No girar el volante del vehículo para nada.", "b. Girar el volante hacia el lado opuesto al coletazo.", "c. Girar el volante hacia el lado que se desplaza la cola del vehículo."], correct: 2 },
+        { question: "28. ¿En qué afecta la visión conducir a exceso de velocidad?", options: ["a. A la mayoría de los conductores se les cansa la vista después de conducir más o menos media hora.", "b. El campo visual se reduce.", "c. Resulta más fácil percibir movimientos en la carretera."], correct: 1 },
+        { question: "29. ¿Cuáles son los síntomas más comunes del cansancio?", options: ["a. Calor y agresividad.", "b. Dificultad para mantener la dirección.", "c. Los párpados se cierran.", "d. Todas las anteriores.", "e. Ninguna de las anteriores."], correct: 3 },
+        { question: "30. ¿Qué debería hacer usted ante un conductor agresivo o temerario?", options: ["a. Hacerle saber cómo se siente.", "b. Encender y apagar sus luces delanteras repetidamente.", "c. No reaccionar a la provocación."], correct: 2 },
+        { question: "31. ¿Qué debería hacer usted cuando es cegado por las luces de otro vehículo que viene en sentido contrario?", options: ["a. Observar fijamente las luces.", "b. Acelerar para pasar rápido la situación.", "c. Disminuir la velocidad hasta detenerse si la ceguera fue total."], correct: 2 },
+        { question: "32. ¿Qué debería hacer usted cuando el vehículo que viene en sentido contrario le invade el carril?", options: ["a. Bajar la velocidad y hacerse a la derecha lo más pronto posible, si es posible salirse de la vía.", "b. Hacerme en el carril de él para evitar chocar de frente.", "c. Alertar realizando cambio de luces."], correct: 0 },
+        { question: "33. Las personas civiles (abanderados) que regulan el paso vehicular en zonas donde se realizan obras se consideran como:", options: ["a. Reguladores de tránsito.", "b. Inspectores de obras.", "c. Constructores."], correct: 0 },
+        { question: "34. La regulación vial y el control de documentos del vehículo y del conductor le corresponde a:", options: ["a. Seguridad Pública.", "b. Agentes de tránsito.", "c. Toda la Policía Nacional."], correct: 2 },
+        { question: "35. ¿Cuándo es más probable que usted pierda concentración al conducir?", options: ["a. Cuando va conversando o escuchando música a alto volumen.", "b. Cuando viaja solo a altas horas de la noche.", "c. Cuando utiliza un teléfono celular."], correct: 2 },
+        { question: "36. ¿En qué situación puede usted hacer uso de la bocina del vehículo?", options: ["a. Cuando saluda a otros usuarios de la vía.", "b. Cuando considero que otro vehículo no me ha visto o estoy en su punto ciego.", "c. Cuando desea manifestar su disgusto."], correct: 0 },
+        { question: "37. ¿Cuándo los conductores de vehículos deben ceder el paso a los conductores de buses?", options: ["a. Cuando salen de la bahía.", "b. Siempre que vayan circulando por la vía.", "c. Cuando cruzan las intersecciones."], correct: 0 },
+        { question: "38. ¿Cuándo debe tener usted especial cuidado con los motociclistas?", options: ["a. Todo el tiempo.", "b. Cuando circulan sin casco.", "c. Cuando viajan dos en la moto."], correct: 0 },
+        { question: "39. ¿Qué debe hacer usted cuando un ciclista va adelante y los dos van a girar a la derecha?", options: ["a. Adelanta al ciclista antes del cruce.", "b. Rodea al ciclista en el cruce.", "c. Se mantiene detrás del ciclista hasta que éste haya girado."], correct: 2 },
+        { question: "40. ¿Cuáles son las medidas de seguridad que debe incrementar en un lugar por donde transitan carretas o carretones?", options: ["a. Conducir a velocidad baja e ir atento en la conducción.", "b. Acelerar para pasar rápido.", "c. Pitar para que se aparten."], correct: 0 },
+        { question: "41. ¿En qué circunstancia usted detendría su vehículo sobre el paso peatonal?", options: ["a. Cuando no hay peatones esperando para cruzar.", "b. Durante la noche.", "c. Cuando ello sea necesario para evitar un accidente."], correct: 2 }
+    ];
+
+    const TOTAL_EXAM_QUESTIONS = 30;
+    const EXAM_DURATION_SECONDS = 30 * 60; // 30 minutos = 1800 segundos
+
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let timeRemaining = EXAM_DURATION_SECONDS;
+    let timerInterval;
+
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const questionNumber = document.getElementById("question-number");
+    const nextBtn = document.getElementById("next-btn");
+    const quizContainer = document.getElementById("quiz-container");
+    const resultContainer = document.getElementById("result-container");
+    const resultTitle = document.getElementById("result-title");
+    const scoreBadge = document.getElementById("score-badge");
+    const finalNota = document.getElementById("final-nota");
+    const finalScore = document.getElementById("final-score");
+    const resultMessage = document.getElementById("result-message");
+    const timeUsedText = document.getElementById("time-used");
+    const timerDisplay = document.getElementById("timer");
+    const imageContainer = document.getElementById("image-container");
+    const questionImage = document.getElementById("question-image");
+
+    function shuffleArray(array) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function pickExamQuestions() {
+        const shuffled = shuffleArray(allQuestions);
+        return shuffled.slice(0, Math.min(TOTAL_EXAM_QUESTIONS, shuffled.length));
+    }
+
+    function formatTime(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+        const secs = (totalSeconds % 60).toString().padStart(2, '0');
+        return `${mins}:${secs}`;
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerDisplay.classList.remove("warning");
+        timerDisplay.textContent = `⏱️ ${formatTime(timeRemaining)}`;
+
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            timerDisplay.textContent = `⏱️ ${formatTime(Math.max(timeRemaining, 0))}`;
+
+            if (timeRemaining <= 5 * 60) {
+                timerDisplay.classList.add("warning");
+            }
+
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                showResults(true);
+            }
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        answered = false;
+        nextBtn.disabled = true;
+        const q = questions[currentQuestionIndex];
+        questionNumber.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+
+        if (q.image) {
+            questionImage.src = q.image;
+            imageContainer.style.display = "block";
+        } else {
+            questionImage.src = "";
+            imageContainer.style.display = "none";
+        }
+
+        const cleanText = q.question.replace(/^\d+[\.\-\s]+/, "");
+        questionText.textContent = `${currentQuestionIndex + 1}. ${cleanText}`;
+
+        optionsContainer.innerHTML = "";
+        if (q.isImageOptions) {
+            optionsContainer.classList.add("image-options");
+        } else {
+            optionsContainer.classList.remove("image-options");
+        }
+
+        q.options.forEach((option, index) => {
+            const li = document.createElement("li");
+            li.className = "option-item";
+
+            if (q.isImageOptions) {
+                li.innerHTML = `
+                    <img src="${option.img}" alt="Opción ${option.label}" class="option-img">
+                    <span><strong>${option.label}</strong></span>
+                `;
+            } else {
+                li.textContent = option;
+            }
+
+            li.onclick = () => selectOption(index, li);
+            optionsContainer.appendChild(li);
+        });
+    }
+
+    function selectOption(selectedIndex, element) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[currentQuestionIndex];
+        const options = optionsContainer.children;
+
+        if (selectedIndex === q.correct) {
+            element.classList.add("correct");
+            score++;
+        } else {
+            element.classList.add("incorrect");
+            options[q.correct].classList.add("correct");
+        }
+
+        nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults(false);
+        }
+    }
+
+    function showResults(timeUp) {
+        clearInterval(timerInterval);
+        quizContainer.style.display = "none";
+        resultContainer.style.display = "block";
+
+        resultTitle.textContent = timeUp ? "¡Tiempo Agotado!" : "¡Examen Finalizado!";
+
+        const nota = Math.round((score / questions.length) * 100);
+        finalNota.textContent = `Nota: ${nota}`;
+        finalScore.textContent = `${score} / ${questions.length} correctas`;
+
+        const usedSeconds = EXAM_DURATION_SECONDS - Math.max(timeRemaining, 0);
+        timeUsedText.textContent = `Tiempo utilizado: ${formatTime(usedSeconds)} de 30:00`;
+
+        scoreBadge.classList.remove("pass", "fail");
+        if (nota >= 80) {
+            scoreBadge.classList.add("pass");
+            resultMessage.style.color = "#065f46";
+            resultMessage.textContent = "¡Aprobado! Excelente resultado.";
+        } else {
+            scoreBadge.classList.add("fail");
+            resultMessage.style.color = "#991b1b";
+            resultMessage.textContent = "Reprobado. Necesitas 80 o más para aprobar.";
+        }
+    }
+
+    function restartQuiz() {
+        questions = pickExamQuestions();
+        currentQuestionIndex = 0;
+        score = 0;
+        timeRemaining = EXAM_DURATION_SECONDS;
+        quizContainer.style.display = "block";
+        resultContainer.style.display = "none";
+        startTimer();
+        loadQuestion();
+    }
+
+    // Iniciar
+    questions = pickExamQuestions();
+    startTimer();
+    loadQuestion();
+</script>
+
+</body>
+</html>

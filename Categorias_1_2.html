@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Teórico - Ley 431 Nicaragua</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+        .question-box {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 25px 0;
+        }
+        .option-item {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            border-color: var(--primary-light);
+            background: #eff6ff;
+        }
+        .option-item.selected {
+            border-color: var(--primary);
+            background: #dbeafe;
+        }
+        .option-item.correct {
+            border-color: var(--success);
+            background: #ecfdf5;
+            color: #065f46;
+        }
+        .option-item.incorrect {
+            border-color: var(--error);
+            background: #fef2f2;
+            color: #991b1b;
+        }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background-color: #1e40af;
+        }
+        .btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .result-container {
+            text-align: center;
+            display: none;
+        }
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-container">
+        <h1>Examen Teórico - Ley 431</h1>
+        <div class="subtitle">Dirección de Seguridad de Tránsito - Policía Nacional de Nicaragua</div>
+        
+        <div class="quiz-header">
+            <span id="question-number">Pregunta 1 de 5</span>
+            <span id="timer">⏱️ 00:00</span>
+        </div>
+
+        <div class="question-box" id="question-text">Cargando pregunta...</div>
+
+        <ul class="options-list" id="options-container">
+            <!-- Opciones se cargan dinámicamente vía JS -->
+        </ul>
+
+        <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Siguiente Pregunta</button>
+    </div>
+
+    <div class="result-container" id="result-container">
+        <h1>¡Prueba Finalizada!</h1>
+        <p>Has completado el simulacro de la Ley 431.</p>
+        <div class="score" id="final-score">0/5</div>
+        <p id="result-message"></p>
+        <button class="btn" onclick="restartQuiz()">Reiniciar Práctica</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "1. ¿Cuáles de estos elementos de seguridad activa son exigidos en la motocicleta?",
+            options: [
+                "a. Sistema de freno, llantas, espejos, dirección y suspensión.",
+                "b. Luces, tricos, enfriamiento.",
+                "c. Triángulos y extinguidor."
+            ],
+            correct: 0
+        },
+        {
+            question: "2. ¿Qué revisa un buen conductor de una motocicleta diariamente?",
+            options: [
+                "a. Ajuste de espejos retrovisores, fugas de aceite o gasolina, cadena y estado del sprocker.",
+                "b. Estado de las llantas, freno delantero y trasero, presión de aire.",
+                "c. Frenos, luces delanteras altas y bajas, pide vías, luces laterales.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "3. ¿De qué forma se realiza un viaje seguro en una motocicleta?",
+            options: [
+                "a. Realizando un chequeo minucioso antes del viaje a su vehículo.",
+                "b. Acatando las leyes y normas de tránsito respetando la velocidad.",
+                "c. Planificando su ruta de antemano, evitando las maniobras imprudentes.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "4. ¿Cuál es la distancia de seguridad que usted debe llevar para evitar colisionar con un vehículo que circula adelante?",
+            options: [
+                "a. Aplica la regla o método de dos segundos.",
+                "b. 5 metros por cada diez kilómetros por hora.",
+                "c. 10 metros por cada diez kilómetros por hora."
+            ],
+            correct: 0
+        },
+        {
+            question: "5. ¿Qué considera usted que es el punto ciego?",
+            options: [
+                "a. Los espacios no cubiertos por los espejos retrovisores.",
+                "b. Vehículos que circulan al lado.",
+                "c. Al vehículo que nosotros dejamos de ver por la distancia."
+            ],
+            correct: 0
+        },
+        {
+            question: "6. ¿Qué debe hacer cuando es deslumbrado por luces altas de otro vehículo en sentido contrario?",
+            options: [
+                "a. Continuar la marcha.",
+                "b. Reducir la velocidad y ver la línea blanca de borde, detenerse a la orilla mientras recupera la visión.",
+                "c. Aumentar la velocidad para salir rápido de la situación."
+            ],
+            correct: 1
+        },
+        {
+            question: "7. ¿Qué debe hacer si va conduciendo en moto y su celular repica?",
+            options: [
+                "a. Detener la marcha, orillarse a contestar y terminada la llamada continuar su circulación.",
+                "b. Contestar con los auriculares instalados al teléfono y continuar circulando.",
+                "c. Contestar con una mano y bajar la velocidad."
+            ],
+            correct: 0
+        },
+        {
+            question: "8. ¿Debe usted soltar el manubrio a una mano cuando conduce una motocicleta?",
+            options: [
+                "a. Es correcto cuando la vía está despejada.",
+                "b. Va depender de mis destrezas.",
+                "c. No debo hacerlo, porque puedo perder el control."
+            ],
+            correct: 2
+        },
+        {
+            question: "9. ¿Cómo debe hacer uso de los frenos para evitar caerse, cuando conduce a alta velocidad en la moto?",
+            options: [
+                "a. Uso el freno delantero suavemente e inmediatamente uso el freno trasero gradualmente.",
+                "b. Frenar a tope con los dos frenos al mismo tiempo para detenerme.",
+                "c. Frenar solo con el freno trasero para no caerme."
+            ],
+            correct: 0
+        },
+        {
+            question: "10. ¿Cómo garantizo ver y ser visto cuando conduces la motocicleta?",
+            options: [
+                "a. Circulando por mi derecha.",
+                "b. Hago uso de la bocina y circulo con luz baja encendida.",
+                "c. Circulando cercano a la línea blanca del centro."
+            ],
+            correct: 1
+        },
+        {
+            question: "11. ¿Qué elementos principales incluyen el estado mecánico de la motocicleta?",
+            options: [
+                "a. Cables, manecillas, espejos, cadena, barras y manubrio, amortiguadores.",
+                "b. Luces, cadena, tensión de los rayos, llantas en buen estado.",
+                "c. Frenos delanteros y traseros, descansos de los pies y apoyos de la moto.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "12. ¿Cuáles de estos elementos son indispensables para el motorizado?",
+            options: [
+                "a. Botas, guantes, pantalón grueso, casco con visera.",
+                "b. Rodilleras, manos libres, bocina.",
+                "c. Mochila, mangas para el sol."
+            ],
+            correct: 0
+        },
+        {
+            question: "13. ¿Cuál debe ser la postura del cuerpo al conducir la moto?",
+            options: [
+                "a. No hay una postura determinada, que me sienta bien es todo.",
+                "b. Basta que alcance los pedales y mandos.",
+                "c. Cuerpo relajado, manos y brazos al alcance de las manecillas, pies bien colocados en los estribos."
+            ],
+            correct: 2
+        },
+        {
+            question: "14. ¿Cuál es el método para tomar una curva hacia la izquierda en motocicleta?",
+            options: [
+                "a. Hacerse al centro de la carretera, entrar al centro del carril y acelerar.",
+                "b. Bajar velocidad, cargarse hacia la derecha, ver al centro del carril y acelerar al abandonar la curva.",
+                "c. Mantenerse todo el tiempo pegado a la derecha de la curva."
+            ],
+            correct: 1
+        },
+        {
+            question: "15. ¿Cuál de los dos ocupantes de la motocicleta va menos expuesto?",
+            options: [
+                "a. Ambos están igual de expuestos por eso deben de usar los mismos dispositivos de seguridad.",
+                "b. El pasajero porque el conductor se puede aferrar al manubrio de la moto.",
+                "c. Solamente los niños muy pequeños están expuestos."
+            ],
+            correct: 0
+        },
+        {
+            question: "16. ¿Cuántos pasajeros están permitidos en una motocicleta?",
+            options: [
+                "a. Solamente uno.",
+                "b. Solamente uno y debe ser mayor de 8 años.",
+                "c. Pueden ir dos pasajeros, siempre que el otro sea un niño."
+            ],
+            correct: 1
+        },
+        {
+            question: "17. ¿Qué se debe hacer cuando conducimos motos en superficies mojadas o húmedas?",
+            options: [
+                "a. Reducir la velocidad, aplicar los cambios intermedios y si toca frenar hacerlo muy suavemente.",
+                "b. Frenar solamente con el freno trasero y con cambios bajos.",
+                "c. Va depender de las llantas ya que siempre dependerá de los frenos."
+            ],
+            correct: 0
+        },
+        {
+            question: "18. ¿Qué medidas de seguridad debo adoptar para conducir de noche en motocicleta?",
+            options: [
+                "a. Asegurarme que anda en buen estado la luz alta.",
+                "b. Sistema de luces completo, ropa clara y circular a velocidades moderadas.",
+                "c. Usar siempre solamente el carril derecho para que me vean."
+            ],
+            correct: 1
+        },
+        {
+            question: "19. ¿Por qué no es seguro que el casco de seguridad no tenga sujetador de barbilla?",
+            options: [
+                "a. El viento y la velocidad me lo puede quitar de improvisto.",
+                "b. Porque en un impacto el casco de seguridad se cae y quedo expuesto a lesiones.",
+                "c. Porque el agente está autorizado a multarme si no lo abrocho."
+            ],
+            correct: 1
+        },
+        {
+            question: "20. ¿Por dónde debe circular siempre la motocicleta?",
+            options: [
+                "a. Por la banda derecha y al centro del carril.",
+                "b. Es seguro en cualquier carril.",
+                "c. En medio de los carriles para avanzar más rápido."
+            ],
+            correct: 0
+        },
+        {
+            question: "21. ¿Por dónde debe aventajar el conductor de una motocicleta?",
+            options: [
+                "a. Solamente por el carril derecho.",
+                "b. Por el carril izquierdo.",
+                "c. En el arcén de la carretera."
+            ],
+            correct: 1
+        },
+        {
+            question: "22. ¿Qué dispositivo de seguridad exige la ley al conductor y acompañante de una motocicleta?",
+            options: [
+                "a. Casco en su cabeza abrochado él y su acompañante.",
+                "b. Solo debe usarlo él y no su pasajero.",
+                "c. Cinturón de seguridad para ambos."
+            ],
+            correct: 0
+        },
+        {
+            question: "23. ¿Qué reglas básicas de convivencia debe cumplir el motorizado por seguridad de él y tranquilidad de su familia?",
+            options: [
+                "a. Respetar las señales de tránsito, no conducir en embriaguez, ni en exceso de velocidad.",
+                "b. Manejar con cortesía, no invadir carril, evitar las maniobras imprudentes.",
+                "c. Manejar con responsabilidad, llevar solamente un pasajero.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "24. ¿Qué método defensivo debe aplicar el conductor de una motocicleta para evitar los accidentes de tránsito?",
+            options: [
+                "a. Reconocer el peligro, entender la defensa y actuar a tiempo.",
+                "b. Aplicar sus habilidades de motorizado y chequear su vehículo.",
+                "c. Ser responsable y cortés."
+            ],
+            correct: 0
+        },
+        {
+            question: "25. ¿En qué lugares la ley prohíbe adelantar y el motociclista debe cumplir?",
+            options: [
+                "a. En curvas, en puentes, en pendientes y en rotondas.",
+                "b. En intersecciones y líneas continuas.",
+                "c. Donde las señales de tránsito lo indiquen.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "26. ¿En qué maniobra un conductor pierde la preferencia de paso frente al otro conductor?",
+            options: [
+                "a. Cuando gire a la derecha.",
+                "b. Cuando gire a la izquierda.",
+                "c. Cuando aventaja por la derecha."
+            ],
+            correct: 1
+        },
+        {
+            question: "27. ¿Cómo sabe un conductor de motocicleta que tiene la preferencia de paso?",
+            options: [
+                "a. Cuando el agente de tránsito y el semáforo lo indique.",
+                "b. Cuando gire a la izquierda.",
+                "c. Cuando aventaja por la derecha."
+            ],
+            correct: 0
+        },
+        {
+            question: "28. ¿Qué debe hacer si está encendida la luz verde y antes de llegar a la intersección se le proyecta la luz amarilla?",
+            options: [
+                "a. Debo acelerar para pasar.",
+                "b. Reducir la velocidad y detenerme para no pasar en luz roja el semáforo.",
+                "c. Pasar con precaución."
+            ],
+            correct: 1
+        },
+        {
+            question: "29. ¿Cuándo es correcto circular entre medio de los vehículos que están detenidos?",
+            options: [
+                "a. Si es correcta para avanzar.",
+                "b. No es correcto hacerlo.",
+                "c. La vía es ancha y me permite hacer la maniobra."
+            ],
+            correct: 1
+        },
+        {
+            question: "30. ¿Qué espacio del carril debe ocupar la motocicleta al circular?",
+            options: [
+                "a. Pegado a la derecha.",
+                "b. Pegado a la izquierda.",
+                "c. Al centro del carril."
+            ],
+            correct: 2
+        },
+        {
+            question: "31. ¿En qué periodo se tienen que pagar las multas impuestas por infracción?",
+            options: [
+                "a. 30 días a partir de la imposición de la multa o 60 días con prórroga.",
+                "b. 45 días.",
+                "c. 90 días."
+            ],
+            correct: 0
+        },
+        {
+            question: "32. ¿A quién le corresponde la prevención de la ocurrencia de los accidentes de tránsito?",
+            options: [
+                "a. La Policía Nacional.",
+                "b. Al Estado de Nicaragua.",
+                "c. Es un problema social y nos corresponde a todos atenderlo.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "33. ¿Cuál es la forma correcta de tomar una curva a la derecha?",
+            options: [
+                "a. Pegarme a la derecha, bajar velocidad y acelerar a la salida de la curva.",
+                "b. Bajar velocidad, cargarme al centro de la vía y romper hacia el centro de la salida de la curva.",
+                "c. Quedarme en el centro del carril todo el tiempo y acelerar a la salida."
+            ],
+            correct: 0
+        },
+        {
+            question: "34. ¿Puede el motorizado conducir una cuadra en sentido contrario?",
+            options: [
+                "a. No, nunca se conduce un automotor contra la vía.",
+                "b. Si, eventualmente se puede.",
+                "c. Solamente en casos de emergencia."
+            ],
+            correct: 0
+        },
+        {
+            question: "35. ¿Qué reglas de giro son especiales para las motos?",
+            options: [
+                "a. Por su maniobrabilidad se le permite girar en U.",
+                "b. Ninguna regla especial, debe seguir las mismas reglas de todos.",
+                "c. Solo en las rotondas se le permite cambiar de carril."
+            ],
+            correct: 1
+        },
+        {
+            question: "36. ¿Qué debe hacer el motorizado en un sitio sin señales?",
+            options: [
+                "a. Lo mismo que la ley señala para los conductores de vehículos de cuatro ruedas.",
+                "b. Aprovechar la destreza y pasar primero.",
+                "c. Esperar a que todos pasen y después tomar el turno."
+            ],
+            correct: 0
+        },
+        {
+            question: "37. ¿Cómo se debe incorporar el motorizado a la circulación?",
+            options: [
+                "a. Debe seguir el paso a paso del artículo 95.",
+                "b. Puede entrar a pesar de que circulen otros vehículos siempre que sea seguro.",
+                "c. Depende de la pericia del motorizado."
+            ],
+            correct: 0
+        },
+        {
+            question: "38. ¿Está permitido a los motociclistas circular en paralelo?",
+            options: [
+                "a. Si, de esa manera el tráfico es más fluido.",
+                "b. No puede, todos los automotores deben circular uno a la vez en el carril.",
+                "c. No puede porque obstruyen la circulación."
+            ],
+            correct: 1
+        },
+        {
+            question: "39. ¿Por qué debe realizar señales manuales el motorizado?",
+            options: [
+                "a. Basta con las luces direccionales de la motocicleta.",
+                "b. De esa forma se garantiza que los otros conductores sepan qué maniobra va a realizar.",
+                "c. Debe hacer las señales de brazo solo cuando alguien viene detrás de él."
+            ],
+            correct: 1
+        },
+        {
+            question: "40. ¿Qué debe hacer el motorizado cuando llueve?",
+            options: [
+                "a. Ponerse la chaqueta, bajar la visera del casco, encender las luces y continuar.",
+                "b. Parar la marcha y buscar un lugar seguro para acampar la lluvia.",
+                "c. Solamente que sea de noche debe detenerse."
+            ],
+            correct: 1
+        },
+        {
+            question: "41. ¿Qué debo hacer al circular en moto para cambiar de carril?",
+            options: [
+                "a. Aprovechar la velocidad y capacidad de maniobra para entrar rápido.",
+                "b. Señalizar, ver por el espejo y entrar rápido.",
+                "c. Señalizar, calcular velocidad y distancia y respetar la prioridad de carril."
+            ],
+            correct: 2
+        },
+        {
+            question: "42. ¿Cómo debe ser la maniobra de aventajar en la motocicleta?",
+            options: [
+                "a. Hay reglas especiales que le permiten hacerlo a su manera.",
+                "b. Siempre que se pueda deberá hacerlo por la derecha, para eso es moto.",
+                "c. Por la izquierda, que no viole la ley o la señal, siguiendo los pasos como cualquier otro vehículo."
+            ],
+            correct: 2
+        },
+        {
+            question: "43. ¿Por qué no se debe adelantar en el mismo carril a otro motociclista?",
+            options: [
+                "a. Está prohibido por la ley, para eso hay una metodología.",
+                "b. Es peligroso porque puede sorprender al otro conductor y ocasionar una colisión.",
+                "c. Es una conducta irresponsable y altamente peligrosa.",
+                "d. Todas las anteriores.",
+                "e. Ninguna de las anteriores."
+            ],
+            correct: 3
+        },
+        {
+            question: "44. ¿Por qué el motorizado no puede adelantar en intersecciones?",
+            options: [
+                "a. Ningún vehículo debe adelantar en intersecciones, la ley lo prohíbe.",
+                "b. Los motorizados pueden por ser más rápidos.",
+                "c. Si la moto ocupa menos espacio no hay problema."
+            ],
+            correct: 0
+        }
+    ];
+    
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let secondsElapsed = 0;
+    let timerInterval;
+
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const questionNumber = document.getElementById("question-number");
+    const nextBtn = document.getElementById("next-btn");
+    const quizContainer = document.getElementById("quiz-container");
+    const resultContainer = document.getElementById("result-container");
+    const finalScore = document.getElementById("final-score");
+    const resultMessage = document.getElementById("result-message");
+    const timerDisplay = document.getElementById("timer");
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            const mins = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const secs = (secondsElapsed % 60).toString().padStart(2, '0');
+            timerDisplay.textContent = `⏱️ ${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        answered = false;
+        nextBtn.disabled = true;
+        const q = questions[currentQuestionIndex];
+        questionNumber.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+        questionText.textContent = q.question;
+        
+        optionsContainer.innerHTML = "";
+        q.options.forEach((option, index) => {
+            const li = document.createElement("li");
+            li.className = "option-item";
+            li.textContent = option;
+            li.onclick = () => selectOption(index, li);
+            optionsContainer.appendChild(li);
+        });
+    }
+
+    function selectOption(selectedIndex, element) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[currentQuestionIndex];
+        const options = optionsContainer.children;
+
+        if (selectedIndex === q.correct) {
+            element.classList.add("correct");
+            score++;
+        } else {
+            element.classList.add("incorrect");
+            options[q.correct].classList.add("correct");
+        }
+
+        nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            clearInterval(timerInterval);
+            quizContainer.style.display = "none";
+            resultContainer.style.display = "block";
+            finalScore.textContent = `${score} / ${questions.length}`;
+            if (score === questions.length) {
+                resultMessage.textContent = "¡Excelente! Tienes dominio total de las normativas de la Ley 431.";
+            } else {
+                resultMessage.textContent = "Sigue repasando el manual de la Dirección de Seguridad de Tránsito para mejorar.";
+            }
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        secondsElapsed = 0;
+        quizContainer.style.display = "block";
+        resultContainer.style.display = "none";
+        clearInterval(timerInterval);
+        startTimer();
+        loadQuestion();
+    }
+
+    // Iniciar el quiz al cargar la página
+    startTimer();
+    loadQuestion();
+</script>
+
+</body>
+</html>

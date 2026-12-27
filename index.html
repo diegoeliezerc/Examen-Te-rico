@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú - Examen Teórico Ley 431</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .menu-container {
+            width: 100%;
+            max-width: 380px;
+            background: #ffffff;
+            padding: 30px 24px;
+            border: 3px solid #2b2b2b;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        h2 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: #111827;
+            margin: 10px 0 18px 0;
+        }
+        .section-examen {
+            margin-top: 28px;
+        }
+        .menu-btn {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            background-color: #d9d9d9;
+            color: #111827;
+            text-decoration: none;
+            font-size: 1.15rem;
+            font-weight: 400;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .menu-btn:hover {
+            background-color: #c7c7c7;
+        }
+        .menu-btn:active {
+            transform: scale(0.99);
+        }
+        .menu-btn.examen {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+        .menu-btn.examen:hover {
+            background-color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+
+<div class="menu-container">
+    <h2>Tema</h2>
+    <a href="LeyNo431.html" class="menu-btn">Ley No. 431</a>
+    <a href="Manejo_Defensivo.html" class="menu-btn">Manejo defensivo</a>
+    <a href="Señales_Transito.html" class="menu-btn">Señales de Transito</a>
+    <a href="Categorias_1_2.html" class="menu-btn">Categoria 1, 2</a>
+    <a href="Categoias_3.html" class="menu-btn">Categoria 3</a>
+
+    <h2 class="section-examen">Examen</h2>
+    <a href="examen_30.html" class="menu-btn examen">30 Pregunta examen</a>
+</div>
+
+</body>
+</html>
